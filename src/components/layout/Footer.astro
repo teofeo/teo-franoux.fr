@@ -1,5 +1,7 @@
 ---
-import { Github, Linkedin, Mail, Rss } from "lucide-astro";
+import { Mail, Rss } from "lucide-astro";
+
+import { siteConfig, socialLinks } from "@/config/site";
 ---
 
 <footer class="border-t border-border relative overflow-hidden">
@@ -25,33 +27,23 @@ import { Github, Linkedin, Mail, Rss } from "lucide-astro";
 
             <nav aria-label="Liens externes">
                 <ul class="flex items-center gap-5">
-                    <li>
-                        <a
-                            href="https://github.com/teofeo"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center size-10 rounded-full text-muted-foreground transition-smooth hover:text-primary hover:bg-primary/10 hover:scale-110"
-                            aria-label="GitHub"
-                        >
-                            <Github class="size-5" />
-                        </a>
-                    </li>
+                    {socialLinks.map((link) => (
+                        <li>
+                            <a
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center justify-center size-10 rounded-full text-muted-foreground transition-smooth hover:text-primary hover:bg-primary/10 hover:scale-110"
+                                aria-label={link.name}
+                            >
+                                <link.icon class="size-5" />
+                            </a>
+                        </li>
+                    ))}
 
                     <li>
                         <a
-                            href="https://www.linkedin.com/in/t%C3%A9o-franoux/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center size-10 rounded-full text-muted-foreground transition-smooth hover:text-primary hover:bg-primary/10 hover:scale-110"
-                            aria-label="LinkedIn"
-                        >
-                            <Linkedin class="size-5" />
-                        </a>
-                    </li>
-
-                    <li>
-                        <a
-                            href="mailto:teo.franoux@epitech.eu"
+                            href={`mailto:${siteConfig.email}`}
                             class="inline-flex items-center justify-center size-10 rounded-full text-muted-foreground transition-smooth hover:text-primary hover:bg-primary/10 hover:scale-110"
                             aria-label="Envoyer un email"
                         >
@@ -75,7 +67,7 @@ import { Github, Linkedin, Mail, Rss } from "lucide-astro";
         <div
             class="mt-8 border-t border-border pt-6 text-xs text-muted-foreground"
         >
-            <p>© {new Date().getFullYear()} Téo Franoux</p>
+            <p>© {new Date().getFullYear()} {siteConfig.name}</p>
         </div>
     </div>
 </footer>

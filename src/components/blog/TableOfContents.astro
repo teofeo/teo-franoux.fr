@@ -7,58 +7,210 @@ interface Heading {
 
 const { headings } = Astro.props as { headings: Heading[] };
 
-const filtered = headings.filter((h) => h.depth <= 3);
+// Le titre (h1) est déjà affiché en haut de l'article : on garde h2 et h3.
+const filtered = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
-<nav aria-label="Sommaire" class="text-sm">
-    <p class="mb-3 font-semibold text-foreground">Sommaire</p>
-    <ul class="space-y-2 border-l border-border pb-2">
-        {filtered.map((h) => (
-            <li class={h.depth === 3 ? "pl-6" : "pl-3"}>
-                <a
-                    href={`#${h.slug}`}
-                    data-slug={h.slug}
-                    class="toc-link -ml-px block border-l-2 border-transparent pl-3 text-muted-foreground transition-colors hover:text-foreground data-[active=true]:border-primary data-[active=true]:font-semibold data-[active=true]:text-foreground"
-                >
-                    {h.text}
-                </a>
-            </li>
-        ))}
-    </ul>
-</nav>
+{filtered.length > 0 && (
+    <nav
+        aria-label="Sommaire"
+        data-toc
+        class="flex max-h-[calc(100svh-9rem)] flex-col text-sm"
+    >
+        <p class="mb-3 shrink-0 font-semibold text-foreground">Sommaire</p>
+
+        <div
+            data-toc-scroll
+            class="toc-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain pr-3"
+        >
+            <span
+                data-toc-indicator
+                aria-hidden="true"
+                class="pointer-events-none absolute left-0 top-0 w-0.5 rounded-full bg-primary opacity-0 transition-[translate,height,opacity] duration-300 ease-out"
+            ></span>
+
+            <ul class="border-l border-border">
+                {filtered.map((h) => (
+                    <li>
+                        <a
+                            href={`#${h.slug}`}
+                            data-slug={h.slug}
+                            class:list={[
+                                "block py-1.5 pr-1 leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground data-[active=true]:text-primary",
+                                h.depth === 3 ? "pl-7 text-[0.8125rem]" : "pl-4",
+                            ]}
+                        >
+                            {h.text}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </nav>
+)}
+
+<style>
+    /* Barre de défilement fine et discrète, plus visible au survol */
+    .toc-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+    }
+
+    .toc-scroll:hover {
+        scrollbar-color: var(--muted-foreground) transparent;
+    }
+
+    /* Fondu en haut et en bas quand il reste du contenu à faire défiler */
+    .toc-scroll[data-fade="top"] {
+        mask-image: linear-gradient(to bottom, transparent, #000 2.5rem);
+    }
+
+    .toc-scroll[data-fade="bottom"] {
+        mask-image: linear-gradient(to top, transparent, #000 2.5rem);
+    }
+
+    .toc-scroll[data-fade="both"] {
+        mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            #000 2.5rem,
+            #000 calc(100% - 2.5rem),
+            transparent
+        );
+    }
+</style>
 
 <script>
+    // Distance sous le haut de l'écran à partir de laquelle une section est
+    // considérée comme « en cours de lecture » (header + scroll-padding).
+    const ACTIVE_OFFSET = 120;
+    // Après une action de l'utilisateur sur le sommaire, on ne le fait plus
+    // défiler automatiquement pendant ce délai.
+    const USER_SCROLL_PAUSE = 2000;
+
+    let controller: AbortController | null = null;
+
     function initToc() {
-        const links = document.querySelectorAll<HTMLAnchorElement>(".toc-link");
+        controller?.abort();
+        controller = null;
+
+        const scroller = document.querySelector<HTMLElement>("[data-toc-scroll]");
+        const indicator = document.querySelector<HTMLElement>("[data-toc-indicator]");
+        if (!scroller || !indicator) return;
+
+        const links = [...scroller.querySelectorAll<HTMLAnchorElement>("a[data-slug]")];
+        const headings = links.map((link) => document.getElementById(link.dataset.slug!));
         if (!links.length) return;
 
-        const headingEls = Array.from(links)
-            .map((link) => document.getElementById(link.dataset.slug!))
-            .filter((el): el is HTMLElement => el !== null);
+        controller = new AbortController();
+        const { signal } = controller;
 
-        if (!headingEls.length) return;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let activeIndex = -2;
+        let userScrollUntil = 0;
+        let frame = 0;
 
-        const setActive = (slug: string | null) => {
-            links.forEach((l) => {
-                l.dataset.active = l.dataset.slug === slug ? "true" : "false";
+        const updateFade = () => {
+            const top = scroller.scrollTop > 2;
+            const bottom =
+                scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2;
+            scroller.dataset.fade = top && bottom ? "both" : top ? "top" : bottom ? "bottom" : "";
+        };
+
+        const placeIndicator = (link: HTMLElement | undefined) => {
+            if (!link) {
+                indicator.style.opacity = "0";
+                return;
+            }
+            indicator.style.opacity = "1";
+            indicator.style.translate = `0 ${link.offsetTop}px`;
+            indicator.style.height = `${link.offsetHeight}px`;
+        };
+
+        // Garde le lien actif visible dans le sommaire, sans toucher au scroll
+        // de la page (contrairement à scrollIntoView).
+        const revealLink = (link: HTMLElement) => {
+            if (Date.now() < userScrollUntil) return;
+
+            const margin = 48;
+            const top = link.offsetTop;
+            const bottom = top + link.offsetHeight;
+            const viewTop = scroller.scrollTop;
+            const viewBottom = viewTop + scroller.clientHeight;
+
+            if (top >= viewTop + margin && bottom <= viewBottom - margin) return;
+
+            scroller.scrollTo({
+                top: top - scroller.clientHeight / 2 + link.offsetHeight / 2,
+                behavior: reducedMotion.matches ? "auto" : "smooth",
             });
         };
 
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        setActive(entry.target.id);
-                    }
-                });
+        const computeActive = () => {
+            const scrolledToBottom =
+                window.innerHeight + window.scrollY >=
+                document.documentElement.scrollHeight - 2;
+            if (scrolledToBottom) return links.length - 1;
+
+            let index = -1;
+            headings.forEach((heading, i) => {
+                if (heading && heading.getBoundingClientRect().top <= ACTIVE_OFFSET) {
+                    index = i;
+                }
+            });
+            return index;
+        };
+
+        const update = () => {
+            frame = 0;
+            const index = computeActive();
+            if (index === activeIndex) return;
+            activeIndex = index;
+
+            links.forEach((link, i) => {
+                const active = i === index;
+                link.dataset.active = String(active);
+                if (active) link.setAttribute("aria-current", "location");
+                else link.removeAttribute("aria-current");
+            });
+
+            const link = links[index];
+            placeIndicator(link);
+            if (link) revealLink(link);
+        };
+
+        const scheduleUpdate = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+
+        const pauseAutoScroll = () => {
+            userScrollUntil = Date.now() + USER_SCROLL_PAUSE;
+        };
+
+        window.addEventListener("scroll", scheduleUpdate, { passive: true, signal });
+        window.addEventListener(
+            "resize",
+            () => {
+                placeIndicator(links[activeIndex]);
+                updateFade();
+                scheduleUpdate();
             },
-            {
-                rootMargin: "-64px 0px -70%  0px",
-                threshold: 0,
-            },
+            { signal },
         );
 
-        headingEls.forEach((el) => observer.observe(el));
+        scroller.addEventListener("scroll", updateFade, { passive: true, signal });
+        scroller.addEventListener("wheel", pauseAutoScroll, { passive: true, signal });
+        scroller.addEventListener("touchstart", pauseAutoScroll, { passive: true, signal });
+        scroller.addEventListener("pointerdown", pauseAutoScroll, { signal });
+        scroller.addEventListener("keydown", pauseAutoScroll, { signal });
+
+        // Un clic sur un lien relance le suivi automatique.
+        links.forEach((link) =>
+            link.addEventListener("click", () => (userScrollUntil = 0), { signal }),
+        );
+
+        update();
+        updateFade();
     }
 
     document.addEventListener("astro:page-load", initToc);

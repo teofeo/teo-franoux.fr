@@ -26,7 +26,7 @@ const visiblePages = pages.filter((page) => {
 
 {
     totalPages > 1 && (
-        <nav class="mt-12 flex items-center justify-center gap-2">
+        <nav class="mt-12 flex items-center justify-center gap-2" aria-label="Pagination">
             {/* Bouton précédent */}
             {currentPage > 1 ? (
                 <a
@@ -37,7 +37,7 @@ const visiblePages = pages.filter((page) => {
                     <ChevronLeft class="h-5 w-5" />
                 </a>
             ) : (
-                <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-border opacity-50">
+                <div aria-hidden="true" class="flex h-10 w-10 items-center justify-center rounded-lg border border-border opacity-50">
                     <ChevronLeft class="h-5 w-5" />
                 </div>
             )}
@@ -50,15 +50,20 @@ const visiblePages = pages.filter((page) => {
                 return (
                     <>
                         {showEllipsis && (
-                            <span class="px-2 text-muted-foreground">...</span>
+                            <span aria-hidden="true" class="px-2 text-muted-foreground">…</span>
                         )}
                         {page === currentPage ? (
-                            <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-primary bg-primary text-primary-foreground font-medium">
+                            <span
+                                aria-current="page"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg border border-primary bg-primary text-primary-foreground font-medium"
+                            >
+                                <span class="sr-only">Page </span>
                                 {page}
-                            </div>
+                            </span>
                         ) : (
                             <a
                                 href={getPageUrl(page)}
+                                aria-label={`Page ${page}`}
                                 class="flex h-10 w-10 items-center justify-center rounded-lg border border-border hover:bg-muted/50"
                             >
                                 {page}
@@ -78,7 +83,7 @@ const visiblePages = pages.filter((page) => {
                     <ChevronRight class="h-5 w-5" />
                 </a>
             ) : (
-                <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-border opacity-50">
+                <div aria-hidden="true" class="flex h-10 w-10 items-center justify-center rounded-lg border border-border opacity-50">
                     <ChevronRight class="h-5 w-5" />
                 </div>
             )}
