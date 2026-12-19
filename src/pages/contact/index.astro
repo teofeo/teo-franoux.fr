@@ -1,13 +1,8 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import PageHero from "@/components/page/PageHero.astro";
-import { contactInfo } from "@/data/contact";
-import { Github, Linkedin, Mail } from "lucide-astro";
-
-const iconMap: Record<string, any> = {
-    github: Github,
-    linkedin: Linkedin,
-};
+import { displayUrl, siteConfig, socialLinks } from "@/config/site";
+import { Mail } from "lucide-astro";
 
 const details = [
     {
@@ -28,7 +23,7 @@ const details = [
     <section class="mx-auto max-w-screen-2xl px-4 pb-20 md:pb-28">
         <div class="mx-auto max-w-xl">
             <a
-                href={`mailto:${contactInfo.email}`}
+                href={`mailto:${siteConfig.email}`}
                 class="group flex items-center justify-between border-b border-border py-6 transition-colors hover:border-foreground/40 hover:text-primary"
             >
                 <span class="flex items-center gap-3">
@@ -36,12 +31,12 @@ const details = [
                     <span class="font-medium">Email</span>
                 </span>
                 <span class="text-muted-foreground transition-colors group-hover:text-primary">
-                    {contactInfo.email}
+                    {siteConfig.email}
                 </span>
             </a>
 
-            {contactInfo.links.map((link) => {
-                const IconComponent = iconMap[link.icon];
+            {socialLinks.map((link) => {
+                const IconComponent = link.icon;
                 return (
                     <a
                         href={link.url}
@@ -54,7 +49,7 @@ const details = [
                             <span class="font-medium">{link.name}</span>
                         </span>
                         <span class="text-muted-foreground transition-colors hover:text-primary">
-                            {link.url.replace("https://", "")}
+                            {displayUrl(link.url)}
                         </span>
                     </a>
                 );
