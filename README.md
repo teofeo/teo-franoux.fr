@@ -22,7 +22,11 @@ Chaque article contient notamment :
 - une image
 - un temps de lecture calculé automatiquement
 
-Les tags permettent également de naviguer entre les différents sujets abordés.
+Sur la page `/blog/`, on peut chercher un article par texte et le filtrer par tags (plusieurs tags possibles : l'article doit les avoir tous). La recherche porte sur tous les articles, quelle que soit la page : elle s'appuie sur l'index `/search-index.json`, généré au build. Les filtres sont gardés dans l'URL (`/blog/?q=ssh&tags=linux,reseau`).
+
+### Tags
+
+Les tags s'écrivent librement dans le frontmatter : `Réseau`, `reseau` et `RÉSEAU` désignent le même tag. L'orthographe affichée est celle définie dans `src/data/tags.ts` ou, à défaut, la plus utilisée dans les articles. Pensez à y ajouter les nouveaux tags dont l'orthographe compte (accents, majuscules comme `KVM`).
 
 ## ✍️ Écrire un article
 

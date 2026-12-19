@@ -1,38 +1,25 @@
 ---
+import type { GetStaticPaths } from "astro";
 import type { CollectionEntry } from "astro:content";
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import ReadingProgressBar from "@/components/blog/ReadingProgressBar.astro";
 import TableOfContents from "@/components/blog/TableOfContents.astro";
 import RelatedPosts from "@/components/blog/RelatedPosts.astro";
 import TagList from "@/components/blog/TagList.astro";
 import CopyCodeButtons from "@/components/blog/CopyCodeButtons.astro";
-import { formatDate } from "@/utils/posts";
+import { formatDate, getPublishedPosts } from "@/utils/posts";
 import { siteConfig } from "@/config/site";
 
 interface Props {
     post: CollectionEntry<"blog">;
 }
 
-export async function getStaticPaths() {
-    const showDrafts = import.meta.env.SHOW_DRAFTS === "true";
+export const getStaticPaths = (async () => {
+    const posts = await getPublishedPosts();
 
-    const posts: CollectionEntry<"blog">[] = await getCollection(
-        "blog",
-        ({ data }) => {
-            return showDrafts ? true : !data.draft;
-        },
-    );
-
-    return posts.map((post) => ({
-        params: {
-            slug: post.id,
-        },
-        props: {
-            post,
-        },
-    }));
-}
+    return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
 
 const { post } = Astro.props;
 

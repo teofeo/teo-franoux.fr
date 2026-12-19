@@ -1,6 +1,6 @@
 ---
-import { getCollection } from "astro:content";
-import type { CollectionEntry } from "astro:content";
+import { getPublishedPosts } from "@/utils/posts";
+import { slugifyTag } from "@/utils/slugify";
 
 interface Props {
     currentSlug: string;
@@ -10,25 +10,16 @@ interface Props {
 
 const { currentSlug, currentTags, limit = 3 } = Astro.props;
 
-const showDrafts = import.meta.env.SHOW_DRAFTS === "true";
-const allPosts: CollectionEntry<"blog">[] = await getCollection(
-    "blog",
-    ({ data }) => {
-        return showDrafts ? true : !data.draft;
-    },
-);
+const currentTagSlugs = new Set(currentTags.map(slugifyTag));
 
-const relatedPosts = allPosts
+// getPublishedPosts trie du plus récent au plus ancien et le tri est stable :
+// à score égal, les articles les plus récents passent en premier.
+const relatedPosts = (await getPublishedPosts())
     .filter((post) => post.id !== currentSlug)
-    .map((post) => {
-        const commonTags = post.data.tags.filter((tag: string) =>
-            currentTags.includes(tag),
-        );
-        return {
-            post,
-            score: commonTags.length,
-        };
-    })
+    .map((post) => ({
+        post,
+        score: post.data.tags.filter((tag) => currentTagSlugs.has(slugifyTag(tag))).length,
+    }))
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);

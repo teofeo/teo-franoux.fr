@@ -1,0 +1,478 @@
+---
+import { ChevronDown, Search } from "lucide-astro";
+
+import PostCardBase from "./PostCardBase.astro";
+
+/**
+ * Recherche texte + filtre par tags sur l'ensemble du blog.
+ *
+ * Sans filtre actif, le contenu du slot (liste paginée générée au build) est
+ * affiché. Dès qu'un filtre est actif, l'index /search-index.json est chargé
+ * une seule fois et les résultats sont affichés à la place, tous articles
+ * confondus. L'état est gardé dans l'URL (?q=…&tags=a,b) pour être partageable.
+ */
+interface Props {
+    tags: { name: string; slug: string; count: number }[];
+}
+
+const { tags } = Astro.props;
+---
+
+<div data-blog-filters>
+    <div class="flex flex-col gap-3 sm:flex-row">
+        <div class="relative flex-1">
+            <label for="blog-search" class="sr-only">Rechercher un article</label>
+            <Search
+                aria-hidden="true"
+                class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+                type="search"
+                id="blog-search"
+                data-search-input
+                placeholder="Rechercher un article..."
+                autocomplete="off"
+                class="w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-4 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
+            />
+        </div>
+
+        <div class="relative sm:w-64" data-tag-select>
+            <button
+                type="button"
+                data-tag-toggle
+                aria-expanded="false"
+                aria-controls="blog-tag-panel"
+                class="flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-4 py-2.5 text-sm transition-colors hover:border-primary/50 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary cursor-pointer"
+            >
+                <span data-tag-toggle-label>Filtrer par tags</span>
+                <ChevronDown aria-hidden="true" class="size-4 text-muted-foreground transition-transform" data-tag-chevron />
+            </button>
+
+            <div
+                id="blog-tag-panel"
+                data-tag-panel
+                hidden
+                class="absolute right-0 z-30 mt-2 w-full min-w-64 rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-soft"
+            >
+                <label for="blog-tag-search" class="sr-only">Chercher un tag</label>
+                <input
+                    type="search"
+                    id="blog-tag-search"
+                    data-tag-search
+                    placeholder="Chercher un tag..."
+                    autocomplete="off"
+                    class="mb-2 w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
+                />
+
+                <fieldset class="max-h-72 overflow-y-auto overscroll-contain">
+                    <legend class="sr-only">Tags (les articles doivent avoir tous les tags cochés)</legend>
+
+                    {tags.map((tag) => (
+                        <label
+                            data-tag-option
+                            data-name={tag.name}
+                            class="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+                        >
+                            <input
+                                type="checkbox"
+                                value={tag.slug}
+                                data-name={tag.name}
+                                class="size-4 accent-primary"
+                            />
+                            <span class="flex-1">{tag.name}</span>
+                            <span class="text-xs text-muted-foreground">{tag.count}</span>
+                        </label>
+                    ))}
+
+                    <p data-tag-search-empty hidden class="px-2 py-1.5 text-sm text-muted-foreground">
+                        Aucun tag trouvé.
+                    </p>
+                </fieldset>
+            </div>
+        </div>
+    </div>
+
+    <div data-active-tags hidden class="mt-4 flex flex-wrap items-center gap-2">
+        <div data-active-tags-list class="contents"></div>
+        <button
+            type="button"
+            data-clear-tags
+            class="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline cursor-pointer"
+        >
+            Effacer les tags
+        </button>
+    </div>
+
+    <p data-results-status aria-live="polite" class="sr-only"></p>
+
+    <div class="mt-12" data-static-results>
+        <slot />
+    </div>
+
+    <div class="mt-12" data-filtered-results hidden>
+        <p data-results-count class="mb-6 text-sm text-muted-foreground"></p>
+
+        <div data-results-grid class="grid gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
+
+        <p data-results-empty hidden class="py-12 text-center text-muted-foreground"></p>
+
+        <div class="mt-12 flex justify-center">
+            <button
+                type="button"
+                data-results-more
+                hidden
+                class="rounded-md border border-border px-5 py-2.5 text-sm font-medium transition-smooth hover:bg-accent hover:border-primary/50 shadow-soft cursor-pointer"
+            >
+                Afficher plus d'articles
+            </button>
+        </div>
+    </div>
+
+    <template data-post-card-template>
+        <PostCardBase template />
+    </template>
+</div>
+
+<script>
+    import type { SearchIndexPost } from "@/utils/search-index";
+    import { normalizeText } from "@/utils/slugify";
+
+    type IndexedPost = SearchIndexPost & { haystack: string };
+
+    const PAGE_SIZE = 9;
+
+    // L'index est chargé une seule fois, même en naviguant entre les pages.
+    let indexPromise: Promise<IndexedPost[]> | null = null;
+
+    const loadIndex = () =>
+        (indexPromise ??= fetch("/search-index.json")
+            .then((response) => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json() as Promise<SearchIndexPost[]>;
+            })
+            .then((posts) =>
+                posts.map((post) => ({
+                    ...post,
+                    haystack: normalizeText(
+                        [post.title, post.description, ...post.tags.map((tag) => tag.name)].join(" "),
+                    ),
+                })),
+            )
+            .catch((error) => {
+                indexPromise = null; // nouvel essai au prochain filtre
+                throw error;
+            }));
+
+    const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "s" : ""}`;
+
+    let controller: AbortController | null = null;
+
+    function initBlogFilters() {
+        controller?.abort();
+        controller = null;
+
+        const root = document.querySelector<HTMLElement>("[data-blog-filters]");
+        if (!root) return;
+
+        const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+
+        const searchInput = $<HTMLInputElement>("[data-search-input]");
+        const tagSelect = $("[data-tag-select]");
+        const toggle = $<HTMLButtonElement>("[data-tag-toggle]");
+        const toggleLabel = $("[data-tag-toggle-label]");
+        const chevron = $("[data-tag-chevron]");
+        const panel = $("[data-tag-panel]");
+        const tagSearch = $<HTMLInputElement>("[data-tag-search]");
+        const tagSearchEmpty = $("[data-tag-search-empty]");
+        const options = [...root.querySelectorAll<HTMLLabelElement>("[data-tag-option]")];
+        const checkboxes = [...root.querySelectorAll<HTMLInputElement>("[data-tag-option] input")];
+        const activeTags = $("[data-active-tags]");
+        const activeTagsList = $("[data-active-tags-list]");
+        const clearTags = $<HTMLButtonElement>("[data-clear-tags]");
+        const status = $("[data-results-status]");
+        const staticResults = $("[data-static-results]");
+        const filteredResults = $("[data-filtered-results]");
+        const resultsCount = $("[data-results-count]");
+        const resultsGrid = $("[data-results-grid]");
+        const resultsEmpty = $("[data-results-empty]");
+        const moreButton = $<HTMLButtonElement>("[data-results-more]");
+        const template = root.querySelector<HTMLTemplateElement>("[data-post-card-template]")!;
+
+        controller = new AbortController();
+        const { signal } = controller;
+
+        // --- État, initialisé depuis l'URL ---------------------------------
+        const params = new URLSearchParams(location.search);
+        const knownTags = new Set(checkboxes.map((checkbox) => checkbox.value));
+        const state = {
+            query: params.get("q") ?? "",
+            tags: new Set((params.get("tags") ?? "").split(",").filter((tag) => knownTags.has(tag))),
+            limit: PAGE_SIZE,
+        };
+
+        searchInput.value = state.query;
+        checkboxes.forEach((checkbox) => (checkbox.checked = state.tags.has(checkbox.value)));
+
+        const syncUrl = () => {
+            const url = new URL(location.href);
+            const query = state.query.trim();
+
+            if (query) url.searchParams.set("q", query);
+            else url.searchParams.delete("q");
+
+            if (state.tags.size) url.searchParams.set("tags", [...state.tags].join(","));
+            else url.searchParams.delete("tags");
+
+            // Virgules lisibles dans l'URL partagée (tags=linux,reseau).
+            url.search = url.search.replaceAll("%2C", ",");
+
+            // history.state est conservé pour ne pas perturber le ClientRouter.
+            history.replaceState(history.state, "", url);
+        };
+
+        // --- Rendu ---------------------------------------------------------
+        const tagName = (slug: string) =>
+            checkboxes.find((checkbox) => checkbox.value === slug)?.dataset.name ?? slug;
+
+        const renderTagControls = () => {
+            const count = state.tags.size;
+            toggleLabel.textContent = count ? `Tags (${count})` : "Filtrer par tags";
+
+            activeTags.hidden = count === 0;
+            activeTagsList.replaceChildren(
+                ...[...state.tags].map((slug) => {
+                    const chip = document.createElement("button");
+                    chip.type = "button";
+                    chip.dataset.removeTag = slug;
+                    chip.className =
+                        "inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary transition-colors hover:bg-primary/20 cursor-pointer";
+                    chip.setAttribute("aria-label", `Retirer le tag ${tagName(slug)}`);
+                    chip.textContent = tagName(slug);
+
+                    const cross = document.createElement("span");
+                    cross.setAttribute("aria-hidden", "true");
+                    cross.textContent = "×";
+                    chip.append(cross);
+
+                    return chip;
+                }),
+            );
+        };
+
+        const createCard = (post: IndexedPost) => {
+            const card = (template.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
+            const slot = (name: string) => card.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
+
+            (slot("link") as HTMLAnchorElement).href = post.url;
+            slot("date").textContent = post.dateLabel;
+            slot("date").setAttribute("datetime", post.date);
+            slot("minutes").textContent = String(post.minutesRead);
+            slot("title").textContent = post.title;
+            slot("description").textContent = post.description;
+
+            const tagList = slot("tags");
+            const tagModel = slot("tag");
+            tagModel.remove();
+            post.tags.forEach((tag) => {
+                const element = tagModel.cloneNode() as HTMLElement;
+                element.textContent = tag.name;
+                tagList.append(element);
+            });
+
+            return card;
+        };
+
+        let renderId = 0;
+
+        const render = async () => {
+            renderTagControls();
+
+            const terms = normalizeText(state.query).split(/\s+/).filter(Boolean);
+
+            if (!terms.length && !state.tags.size) {
+                renderId++;
+                staticResults.hidden = false;
+                filteredResults.hidden = true;
+                status.textContent = "";
+                return;
+            }
+
+            const id = ++renderId;
+            let posts: IndexedPost[];
+
+            try {
+                posts = await loadIndex();
+            } catch {
+                if (id !== renderId) return;
+                staticResults.hidden = true;
+                filteredResults.hidden = false;
+                resultsGrid.replaceChildren();
+                resultsCount.textContent = "";
+                resultsEmpty.hidden = false;
+                resultsEmpty.textContent = "Impossible de charger la recherche. Réessaie dans un instant.";
+                moreButton.hidden = true;
+                return;
+            }
+
+            // Une saisie plus récente a déjà relancé le rendu.
+            if (id !== renderId) return;
+
+            const matches = posts.filter(
+                (post) =>
+                    [...state.tags].every((slug) => post.tags.some((tag) => tag.slug === slug)) &&
+                    terms.every((term) => post.haystack.includes(term)),
+            );
+
+            resultsGrid.replaceChildren(...matches.slice(0, state.limit).map(createCard));
+
+            const summary = matches.length
+                ? `${plural(matches.length, "article")} ${matches.length > 1 ? "correspondent" : "correspond"} à ta recherche.`
+                : "Aucun article ne correspond à ta recherche.";
+
+            resultsCount.textContent = matches.length ? summary : "";
+            resultsEmpty.hidden = matches.length > 0;
+            resultsEmpty.textContent = summary;
+            moreButton.hidden = matches.length <= state.limit;
+            status.textContent = summary;
+
+            staticResults.hidden = true;
+            filteredResults.hidden = false;
+        };
+
+        const update = () => {
+            state.limit = PAGE_SIZE;
+            syncUrl();
+            render();
+        };
+
+        // --- Menu déroulant des tags ----------------------------------------
+        const setPanelOpen = (open: boolean) => {
+            panel.hidden = !open;
+            toggle.setAttribute("aria-expanded", String(open));
+            chevron.classList.toggle("rotate-180", open);
+        };
+
+        toggle.addEventListener(
+            "click",
+            () => {
+                const open = panel.hidden !== false;
+                setPanelOpen(open);
+                if (open) tagSearch.focus();
+            },
+            { signal },
+        );
+
+        document.addEventListener(
+            "click",
+            (event) => {
+                if (!panel.hidden && !tagSelect.contains(event.target as Node)) setPanelOpen(false);
+            },
+            { signal },
+        );
+
+        tagSelect.addEventListener(
+            "keydown",
+            (event) => {
+                if (event.key === "Escape" && !panel.hidden) {
+                    setPanelOpen(false);
+                    toggle.focus();
+                }
+            },
+            { signal },
+        );
+
+        tagSelect.addEventListener(
+            "focusout",
+            (event) => {
+                // relatedTarget est null quand on clique une case à cocher sur
+                // Safari (pas de focus au clic) : on ne ferme que si le focus
+                // part vraiment ailleurs (navigation au clavier).
+                const next = event.relatedTarget as Node | null;
+                if (next && !tagSelect.contains(next)) setPanelOpen(false);
+            },
+            { signal },
+        );
+
+        tagSearch.addEventListener(
+            "input",
+            () => {
+                const term = normalizeText(tagSearch.value.trim());
+                let visible = 0;
+
+                options.forEach((option) => {
+                    const match = normalizeText(option.dataset.name ?? "").includes(term);
+                    option.hidden = !match;
+                    if (match) visible++;
+                });
+
+                tagSearchEmpty.hidden = visible > 0;
+            },
+            { signal },
+        );
+
+        // --- Filtres ---------------------------------------------------------
+        searchInput.addEventListener(
+            "input",
+            () => {
+                state.query = searchInput.value;
+                update();
+            },
+            { signal },
+        );
+
+        checkboxes.forEach((checkbox) =>
+            checkbox.addEventListener(
+                "change",
+                () => {
+                    if (checkbox.checked) state.tags.add(checkbox.value);
+                    else state.tags.delete(checkbox.value);
+                    update();
+                },
+                { signal },
+            ),
+        );
+
+        activeTagsList.addEventListener(
+            "click",
+            (event) => {
+                const chip = (event.target as HTMLElement).closest<HTMLElement>("[data-remove-tag]");
+                if (!chip) return;
+
+                const slug = chip.dataset.removeTag!;
+                state.tags.delete(slug);
+                checkboxes.forEach((checkbox) => {
+                    if (checkbox.value === slug) checkbox.checked = false;
+                });
+                update();
+
+                // Le bouton cliqué a disparu : on garde le focus dans la zone.
+                (activeTagsList.querySelector<HTMLElement>("[data-remove-tag]") ?? toggle).focus();
+            },
+            { signal },
+        );
+
+        clearTags.addEventListener(
+            "click",
+            () => {
+                state.tags.clear();
+                checkboxes.forEach((checkbox) => (checkbox.checked = false));
+                update();
+                toggle.focus();
+            },
+            { signal },
+        );
+
+        moreButton.addEventListener(
+            "click",
+            () => {
+                state.limit += PAGE_SIZE;
+                render();
+            },
+            { signal },
+        );
+
+        render();
+    }
+
+    document.addEventListener("astro:page-load", initBlogFilters);
+</script>
