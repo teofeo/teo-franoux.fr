@@ -22,6 +22,8 @@ export const GET: APIRoute = async ({ props, site }) => {
         {
             width: "100%",
             height: "100%",
+            // Padding inclus dans la taille (défaut content-box depuis satori 0.66).
+            boxSizing: "border-box",
             flexDirection: "column",
             justifyContent: "space-between",
             padding: "64px 80px",
