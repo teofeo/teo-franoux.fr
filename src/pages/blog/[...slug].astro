@@ -8,6 +8,8 @@ import TableOfContents from "@/components/blog/TableOfContents.astro";
 import RelatedPosts from "@/components/blog/RelatedPosts.astro";
 import TagList from "@/components/blog/TagList.astro";
 import CopyCodeButtons from "@/components/blog/CopyCodeButtons.astro";
+import HeadingAnchors from "@/components/blog/HeadingAnchors.astro";
+import MobileTableOfContents from "@/components/blog/MobileTableOfContents.astro";
 import { formatDate, getPublishedPosts } from "@/utils/posts";
 import { siteConfig } from "@/config/site";
 
@@ -82,6 +84,7 @@ const jsonLd = [
 >
     <ReadingProgressBar />
     <CopyCodeButtons />
+    <HeadingAnchors />
 
     <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-16 lg:grid-cols-[1fr_240px]">
         <article class="mx-auto w-full max-w-3xl">
@@ -120,6 +123,8 @@ const jsonLd = [
                     <TagList tags={post.data.tags} />
                 </div>
             </header>
+
+            <MobileTableOfContents headings={headings} />
 
             <div
                 id="article-content"

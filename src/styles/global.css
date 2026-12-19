@@ -222,3 +222,31 @@
                 border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
+
+/* Titres d'article cliquables (voir HeadingAnchors.astro) */
+.prose .heading-anchor {
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+}
+
+.prose .heading-anchor::after {
+    content: "#";
+    content: "#" / ""; /* texte alternatif vide : non lu par les lecteurs d'écran */
+    margin-left: 0.4em;
+    color: var(--primary);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.prose .heading-anchor:hover::after,
+.prose .heading-anchor:focus-visible::after {
+    opacity: 1;
+}
+
+/* Pas de survol sur écran tactile : le « # » reste discrètement visible */
+@media (hover: none) {
+    .prose .heading-anchor::after {
+        opacity: 0.4;
+    }
+}

@@ -1,0 +1,57 @@
+---
+import { ChevronDown } from "lucide-astro";
+
+/**
+ * Sommaire repliable affiché en haut de l'article sur petit écran
+ * (le sommaire latéral, TableOfContents, n'apparaît qu'à partir de lg).
+ */
+interface Heading {
+    depth: number;
+    slug: string;
+    text: string;
+}
+
+const { headings } = Astro.props as { headings: Heading[] };
+
+const filtered = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{filtered.length > 0 && (
+    <details data-mobile-toc class="group mb-10 rounded-xl border border-border bg-muted/30 lg:hidden">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            Sommaire
+            <ChevronDown aria-hidden="true" class="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+        </summary>
+
+        <nav aria-label="Sommaire de l'article" class="border-t border-border px-5 py-3">
+            <ul class="max-h-[60svh] overflow-y-auto overscroll-contain text-sm">
+                {filtered.map((h) => (
+                    <li>
+                        <a
+                            href={`#${h.slug}`}
+                            class:list={[
+                                "block py-1.5 leading-snug text-muted-foreground transition-colors hover:text-primary",
+                                h.depth === 3 && "pl-4 text-[0.8125rem]",
+                            ]}
+                        >
+                            {h.text}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    </details>
+)}
+
+<script>
+    // Referme le sommaire après le choix d'une section, pour libérer l'écran.
+    function initMobileToc() {
+        document.querySelectorAll<HTMLDetailsElement>("[data-mobile-toc]").forEach((details) => {
+            details.querySelectorAll("a").forEach((link) =>
+                link.addEventListener("click", () => (details.open = false)),
+            );
+        });
+    }
+
+    document.addEventListener("astro:page-load", initMobileToc);
+</script>

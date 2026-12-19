@@ -44,9 +44,9 @@ import Layout from "@/layouts/Layout.astro";
 
             <div class="overflow-hidden rounded-xl border border-border bg-muted/30 font-mono text-sm shadow-soft hover-lift hover:shadow-glow hover:border-primary/30 transition-smooth animate-fade-up animation-delay-200">
                 <div class="flex items-center gap-2 border-b border-border px-4 py-3">
-                    <span class="text-muted-foreground">●</span>
-                    <span class="text-muted-foreground">●</span>
-                    <span class="text-muted-foreground">●</span>
+                    <span aria-hidden="true" class="text-muted-foreground">●</span>
+                    <span aria-hidden="true" class="text-muted-foreground">●</span>
+                    <span aria-hidden="true" class="text-muted-foreground">●</span>
 
                     <span class="ml-3 text-xs text-muted-foreground">
                         teo@portfolio
@@ -55,14 +55,14 @@ import Layout from "@/layouts/Layout.astro";
 
                 <div class="space-y-3 p-6">
                     <p>
-                        <span class="text-muted-foreground">$</span>
+                        <span aria-hidden="true" class="text-muted-foreground">$</span>
                         curl -I <span id="requested-path">/cette-page</span>
                     </p>
 
                     <p class="text-muted-foreground">HTTP/2 404 Not Found</p>
 
                     <p>
-                        <span class="text-muted-foreground">$</span>
+                        <span aria-hidden="true" class="text-muted-foreground">$</span>
                         ls <span id="requested-path-ls">/cette-page</span>
                     </p>
 
@@ -72,11 +72,11 @@ import Layout from "@/layouts/Layout.astro";
                     </p>
 
                     <p>
-                        <span class="text-muted-foreground">$</span>
+                        <span aria-hidden="true" class="text-muted-foreground">$</span>
                         cd ~
                     </p>
 
-                    <p>
+                    <p aria-hidden="true">
                         <span class="text-muted-foreground">$</span>
                         <span class="animate-pulse">_</span>
                     </p>

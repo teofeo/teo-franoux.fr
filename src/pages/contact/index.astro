@@ -2,7 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import { displayUrl, siteConfig, socialLinks } from "@/config/site";
-import { Mail } from "lucide-astro";
+import { ArrowUpRight, Mail } from "lucide-astro";
 
 const details = [
     {
@@ -27,7 +27,7 @@ const details = [
                 class="group flex items-center justify-between border-b border-border py-6 transition-colors hover:border-foreground/40 hover:text-primary"
             >
                 <span class="flex items-center gap-3">
-                    <Mail class="h-4 w-4 text-muted-foreground" />
+                    <Mail aria-hidden="true" class="h-4 w-4 text-muted-foreground" />
                     <span class="font-medium">Email</span>
                 </span>
                 <span class="text-muted-foreground transition-colors group-hover:text-primary">
@@ -45,11 +45,13 @@ const details = [
                         class="group flex items-center justify-between border-b border-border py-6 transition-colors hover:border-foreground/40 hover:text-primary"
                     >
                         <span class="flex items-center gap-3">
-                            <IconComponent class="h-4 w-4 text-muted-foreground" />
+                            <IconComponent aria-hidden="true" class="h-4 w-4 text-muted-foreground" />
                             <span class="font-medium">{link.name}</span>
                         </span>
-                        <span class="text-muted-foreground transition-colors hover:text-primary">
+                        <span class="inline-flex items-center gap-1 text-muted-foreground transition-colors group-hover:text-primary">
                             {displayUrl(link.url)}
+                            <ArrowUpRight aria-hidden="true" class="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            <span class="sr-only">(nouvel onglet)</span>
                         </span>
                     </a>
                 );

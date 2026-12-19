@@ -1,0 +1,25 @@
+# Mises à jour automatiques des dépendances (PR vérifiées par le job Check).
+# Mensuel, avec les mises à jour mineures et correctives regroupées en une
+# seule PR ; les versions majeures arrivent dans des PR séparées. Les
+# correctifs de sécurité, eux, arrivent dès qu'ils sont publiés.
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      dependencies:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "chore(ci)"

@@ -42,9 +42,9 @@ import { stack } from "@/data/stack";
 
         <div class="overflow-hidden rounded-xl border border-border bg-muted/30 font-mono text-sm shadow-soft hover-lift hover:shadow-glow hover:border-primary/30 transition-smooth">
             <div class="flex items-center gap-2 border-b border-border px-4 py-3">
-                <span class="text-muted-foreground">●</span>
-                <span class="text-muted-foreground">●</span>
-                <span class="text-muted-foreground">●</span>
+                <span aria-hidden="true" class="text-muted-foreground">●</span>
+                <span aria-hidden="true" class="text-muted-foreground">●</span>
+                <span aria-hidden="true" class="text-muted-foreground">●</span>
 
                 <span class="ml-3 text-xs text-muted-foreground">
                     teo@portfolio
@@ -53,14 +53,14 @@ import { stack } from "@/data/stack";
 
             <div class="space-y-3 p-6">
                 <p>
-                    <span class="text-muted-foreground">$</span>
+                    <span aria-hidden="true" class="text-muted-foreground">$</span>
                     whoami
                 </p>
 
                 <p class="text-muted-foreground">teo-franoux</p>
 
                 <p>
-                    <span class="text-muted-foreground">$</span>
+                    <span aria-hidden="true" class="text-muted-foreground">$</span>
                     cat stack.txt
                 </p>
 
@@ -70,7 +70,7 @@ import { stack } from "@/data/stack";
                     ))}
                 </ul>
 
-                <p>
+                <p aria-hidden="true">
                     <span class="text-muted-foreground">$</span>
                     <span class="animate-pulse">_</span>
                 </p>
