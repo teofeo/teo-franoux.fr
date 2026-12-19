@@ -14,21 +14,21 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.4.1",
+    "@astrojs/markdown-satteri": "^0.5.0",
     "@astrojs/rss": "^4.0.20",
-    "@astrojs/sitemap": "^3.7.4",
-    "@fontsource-variable/geist": "^5.3.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
-    "@fontsource/geist": "^5.3.0",
+    "@fontsource/geist": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/typography": "^0.5.20",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.3.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
     "lucide-astro": "^0.556.0",
     "reading-time": "^1.5.0",
-    "satori": "^0.35.0",
-    "satteri": "^0.10.5",
-    "tailwindcss": "^4.3.3"
+    "satori": "^0.66.1",
+    "satteri": "^0.11.7",
+    "tailwindcss": "^4.3.5"
   },
   "allowScripts": {
     "esbuild": true
