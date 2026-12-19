@@ -1,12 +1,11 @@
 import type { APIRoute } from "astro";
 
-const siteUrl = process.env.PUBLIC_SITE_URL;
-
-export const GET: APIRoute = () => {
+export const GET: APIRoute = ({ site }) => {
+    const sitemapUrl = new URL("/sitemap-index.xml", site);
     const body = `User-agent: *
 Allow: /
 
-Sitemap: ${siteUrl}/sitemap-index.xml`;
+Sitemap: ${sitemapUrl}`;
 
     return new Response(body, {
         headers: {

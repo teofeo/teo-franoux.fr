@@ -18,7 +18,7 @@ export const timeline: TimelineItem[] = [
     highlight: "Certification obtenue",
   },
   {
-    period: "Aujourd'hui",
+    period: "Octobre 2025",
     title: "Homelab",
     organization: "Projet personnel",
     location: "Québec, Canada",
@@ -55,7 +55,7 @@ export const timeline: TimelineItem[] = [
   },
   {
     period: "2022 - 2027",
-    title: "Programme Grand école",
+    title: "Programme Grande École",
     organization: "Epitech",
     location: "France",
     description:
