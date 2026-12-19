@@ -6,6 +6,8 @@ import ReadingProgressBar from "@/components/blog/ReadingProgressBar.astro";
 import TableOfContents from "@/components/blog/TableOfContents.astro";
 import RelatedPosts from "@/components/blog/RelatedPosts.astro";
 import TagList from "@/components/blog/TagList.astro";
+import CopyCodeButtons from "@/components/blog/CopyCodeButtons.astro";
+import { formatDate } from "@/utils/posts";
 import { siteConfig } from "@/config/site";
 
 interface Props {
@@ -38,6 +40,9 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post);
 
 const minutesRead = remarkPluginFrontmatter.minutesRead;
 
+const { pubDate, updatedDate } = post.data;
+const isUpdated = updatedDate && updatedDate.valueOf() > pubDate.valueOf();
+
 const siteUrl = new URL("/", Astro.site).href;
 const postUrl = new URL(Astro.url.pathname, Astro.site).href;
 
@@ -47,6 +52,7 @@ const jsonLd = [
         "@type": "BlogPosting",
         headline: post.data.title,
         description: post.data.description,
+        image: new URL(`/og/blog/${post.id}.png`, Astro.site).href,
         url: postUrl,
         mainEntityOfPage: postUrl,
         datePublished: post.data.pubDate.toISOString(),
@@ -82,21 +88,32 @@ const jsonLd = [
     title={`${post.data.title} - Téo Franoux`}
     description={post.data.description}
     type="article"
+    image={`/og/blog/${post.id}.png`}
+    imageAlt={post.data.title}
     jsonLd={jsonLd}
 >
     <ReadingProgressBar />
+    <CopyCodeButtons />
 
     <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-16 lg:grid-cols-[1fr_240px]">
         <article class="mx-auto w-full max-w-3xl">
             <header class="mb-12">
-                <div class="flex items-center gap-3 text-sm text-muted-foreground">
-                    <time datetime={post.data.pubDate.toISOString()}>
-                        {post.data.pubDate.toLocaleDateString("fr-FR", {
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                        })}
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                    <time datetime={pubDate.toISOString()}>
+                        {formatDate(pubDate)}
                     </time>
+
+                    {isUpdated && (
+                        <>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                                Mis à jour le{" "}
+                                <time datetime={updatedDate.toISOString()}>
+                                    {formatDate(updatedDate)}
+                                </time>
+                            </span>
+                        </>
+                    )}
 
                     <span aria-hidden="true">·</span>
 

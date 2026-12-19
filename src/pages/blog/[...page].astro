@@ -1,7 +1,6 @@
 ---
 import type { Page, GetStaticPaths } from "astro";
 import type { CollectionEntry } from "astro:content";
-import { getCollection } from "astro:content";
 
 import Layout from "@/layouts/Layout.astro";
 import PostGrid from "@/components/blog/PostGrid.astro";
@@ -9,21 +8,12 @@ import SearchBar from "@/components/blog/SearchBar.astro";
 import Pagination from "@/components/blog/Pagination.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import InfoGrid from "@/components/page/InfoGrid.astro";
+import { formatDate, getPublishedPosts, getTags } from "@/utils/posts";
 
 import { Newspaper, CalendarDays, Tags } from "lucide-astro";
 
 export const getStaticPaths = (async ({ paginate }) => {
-    const showDrafts = import.meta.env.SHOW_DRAFTS === "true";
-    const posts: CollectionEntry<"blog">[] = await getCollection(
-        "blog",
-        ({ data }) => {
-            return showDrafts ? true : !data.draft;
-        },
-    );
-
-    posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-    return paginate(posts, { pageSize: 9 });
+    return paginate(await getPublishedPosts(), { pageSize: 9 });
 }) satisfies GetStaticPaths;
 
 interface Props {
@@ -32,21 +22,9 @@ interface Props {
 
 const { page } = Astro.props;
 
-const showDrafts = import.meta.env.SHOW_DRAFTS === "true";
-const posts: CollectionEntry<"blog">[] = await getCollection(
-    "blog",
-    ({ data }) => {
-        return showDrafts ? true : !data.draft;
-    },
-);
-
-const sortedPosts = posts.sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-
-const latestPost = sortedPosts[0];
-
-const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+const posts = await getPublishedPosts();
+const latestPost = posts[0];
+const tags = getTags(posts);
 
 const features = [
     {
@@ -57,18 +35,12 @@ const features = [
     {
         icon: CalendarDays,
         label: "Dernière publication",
-        title: latestPost
-            ? latestPost.data.pubDate.toLocaleDateString("fr-FR", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-              })
-            : "-",
+        title: latestPost ? formatDate(latestPost.data.pubDate) : "-",
     },
     {
         icon: Tags,
         label: "Sujets abordés",
-        title: tags.slice(0, 4).join(" · "),
+        title: tags.slice(0, 4).map((tag) => tag.name).join(" · "),
     },
 ];
 ---
@@ -86,7 +58,14 @@ const features = [
     <InfoGrid features={features} />
 
     <section class="mx-auto max-w-7xl px-4 py-12 md:py-16">
-        <div class="mt-8 flex justify-end">
+        <div class="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <a
+                href="/blog/tags/"
+                class="text-sm font-medium text-muted-foreground hover:text-primary transition-colors-smooth"
+            >
+                Parcourir les {tags.length} tags →
+            </a>
+
             <div class="w-full max-w-xl">
                 <SearchBar />
             </div>

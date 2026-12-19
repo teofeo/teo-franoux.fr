@@ -4,11 +4,11 @@ description: "Lorsqu'une infrastructure commence à contenir plusieurs serveurs,
 pubDate: 2026-09-11
 updatedDate:
 tags:
-  - sysadmin
-  - linux
-  - ssh
-  - security
-  - network
+  - Sysadmin
+  - Linux
+  - SSH
+  - Sécurité
+  - Réseau
 draft: true
 ---
 

@@ -1,0 +1,51 @@
+---
+// Ajoute un bouton « Copier » sur chaque bloc de code de l'article.
+---
+
+<script>
+    const LABEL = "Copier";
+
+    function initCopyButtons() {
+        if (!navigator.clipboard) return;
+
+        document
+            .querySelectorAll<HTMLPreElement>("#article-content pre:not([data-copy])")
+            .forEach((pre) => {
+                pre.dataset.copy = "";
+
+                // Le <pre> défile horizontalement : le bouton est placé dans un
+                // conteneur pour rester fixe en haut à droite.
+                const wrapper = document.createElement("div");
+                wrapper.className = "group relative";
+                pre.before(wrapper);
+                wrapper.append(pre);
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = LABEL;
+                button.setAttribute("aria-label", "Copier le code");
+                button.className =
+                    "absolute right-2 top-2 rounded-md border border-white/15 bg-white/10 px-2 py-1 font-mono text-xs text-[#e1e4e8] opacity-0 backdrop-blur transition-opacity hover:bg-white/20 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 cursor-pointer";
+
+                let timeout: ReturnType<typeof setTimeout>;
+
+                button.addEventListener("click", async () => {
+                    const code = pre.querySelector("code") ?? pre;
+
+                    try {
+                        await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ""));
+                        button.textContent = "Copié !";
+                    } catch {
+                        button.textContent = "Erreur";
+                    }
+
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => (button.textContent = LABEL), 2000);
+                });
+
+                wrapper.append(button);
+            });
+    }
+
+    document.addEventListener("astro:page-load", initCopyButtons);
+</script>
