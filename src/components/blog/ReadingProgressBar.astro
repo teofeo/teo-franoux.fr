@@ -4,7 +4,13 @@
 ></div>
 
 <script>
+    let controller: AbortController | null = null;
+
     function initProgressBar() {
+        // Retire les écouteurs de l'article précédent avant d'en ajouter.
+        controller?.abort();
+        controller = null;
+
         const bar = document.getElementById("progress-bar");
         const article = document.getElementById("article-content");
         if (!bar || !article) return;
@@ -20,8 +26,14 @@
             bar.style.width = `${percent}%`;
         };
 
-        document.addEventListener("scroll", updateProgress, { passive: true });
-        window.addEventListener("resize", updateProgress);
+        controller = new AbortController();
+        const { signal } = controller;
+
+        document.addEventListener("scroll", updateProgress, {
+            passive: true,
+            signal,
+        });
+        window.addEventListener("resize", updateProgress, { signal });
         updateProgress();
     }
 

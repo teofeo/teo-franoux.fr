@@ -41,16 +41,28 @@ const imageUrl = new URL(image, Astro.site);
 
         <script is:inline>
             (() => {
-                const theme = localStorage.getItem("theme");
+                const applyTheme = (doc = document) => {
+                    const theme = localStorage.getItem("theme");
+                    const isDark =
+                        theme === "dark" ||
+                        (!theme &&
+                            window.matchMedia("(prefers-color-scheme: dark)")
+                                .matches);
 
-                if (
-                    theme === "dark" ||
-                    (!theme &&
-                        window.matchMedia("(prefers-color-scheme: dark)")
-                            .matches)
-                ) {
-                    document.documentElement.classList.add("dark");
-                }
+                    doc.documentElement.classList.toggle("dark", isDark);
+                };
+
+                applyTheme();
+
+                // Le ClientRouter remplace les attributs de <html> à chaque
+                // navigation : on réapplique le thème sur le nouveau document
+                // avant le swap pour éviter un flash du thème clair.
+                document.addEventListener("astro:before-swap", (event) =>
+                    applyTheme(event.newDocument),
+                );
+                document.addEventListener("astro:after-swap", () =>
+                    applyTheme(),
+                );
             })();
         </script>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -112,7 +124,7 @@ const imageUrl = new URL(image, Astro.site);
         <link rel="manifest" href="/site.webmanifest" />
     </head>
 
-    <body class="flex min-h-svh flex-col bg-background text-foreground antialiased">
+    <body class="flex min-h-svh flex-col pb-21 md:pb-0 bg-background text-foreground antialiased">
         <Header />
 
         <main class:list={["flex-1", mainClass]}>
@@ -123,20 +135,19 @@ const imageUrl = new URL(image, Astro.site);
         <Footer />
 
         <script>
-            let lastScroll = 0;
-            const header = document.getElementById("main-header");
+            // Le header est remplacé à chaque navigation : on le relit à
+            // chaque fois au lieu de garder une référence vers l'ancien.
+            const updateHeaderShadow = () => {
+                document
+                    .getElementById("main-header")
+                    ?.classList.toggle("shadow-soft", window.scrollY > 100);
+            };
 
-            window.addEventListener("scroll", () => {
-                const currentScroll = window.scrollY;
-
-                if (currentScroll > 100) {
-                    header?.classList.add("shadow-soft");
-                } else {
-                    header?.classList.remove("shadow-soft");
-                }
-
-                lastScroll = currentScroll;
+            updateHeaderShadow();
+            window.addEventListener("scroll", updateHeaderShadow, {
+                passive: true,
             });
+            document.addEventListener("astro:page-load", updateHeaderShadow);
 
             const observerOptions = {
                 threshold: 0.1,
