@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 @plugin "@tailwindcss/typography";
 
 /* Animations personnalisées */
@@ -95,11 +96,30 @@
     animation-delay: 600ms;
 }
 
+/* Sections masquées jusqu'à leur apparition au scroll (classe ajoutée en JS
+   uniquement sur les sections hors écran, pour éviter tout clignotement) */
+.reveal-pending {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
+    --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -141,6 +161,8 @@
 }
 
 :root {
+    color-scheme: light;
+
     --background: #F4F6F1;
     --foreground: #17201D;
 
@@ -194,6 +216,8 @@
 }
 
 .dark {
+    color-scheme: dark;
+
     --background: #101614;
     --foreground: #F1F5F1;
 
@@ -302,7 +326,10 @@
 
   /* Transitions fluides */
   .transition-smooth {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition-property: color, background-color, border-color, box-shadow,
+      opacity, transform, translate, scale;
+    transition-duration: 0.3s;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .transition-colors-smooth {

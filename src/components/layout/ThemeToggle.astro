@@ -24,6 +24,16 @@ import { Sun, Moon } from "lucide-astro";
                     document.documentElement.classList.toggle("dark");
 
                 localStorage.setItem("theme", isDark ? "dark" : "light");
+
+                const themeColor = document.querySelector<HTMLMetaElement>(
+                    'meta[name="theme-color"]',
+                );
+                if (themeColor) {
+                    themeColor.content =
+                        (isDark
+                            ? themeColor.dataset.dark
+                            : themeColor.dataset.light) ?? themeColor.content;
+                }
             });
         });
     };
