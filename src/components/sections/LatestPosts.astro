@@ -1,15 +1,8 @@
 ---
-import { getCollection } from "astro:content";
 import PostGrid from "@/components/blog/PostGrid.astro";
+import { getPublishedPosts } from "@/utils/posts";
 
-const showDrafts = import.meta.env.SHOW_DRAFTS === "true";
-const posts = await getCollection("blog", ({ data }) => {
-    return showDrafts ? true : !data.draft;
-});
-
-const latestPosts = posts
-    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-    .slice(0, 3);
+const latestPosts = (await getPublishedPosts()).slice(0, 3);
 ---
 
 <section class="border-t border-border bg-muted/20 relative overflow-hidden">

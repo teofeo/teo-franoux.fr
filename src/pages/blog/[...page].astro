@@ -4,7 +4,7 @@ import type { CollectionEntry } from "astro:content";
 
 import Layout from "@/layouts/Layout.astro";
 import PostGrid from "@/components/blog/PostGrid.astro";
-import SearchBar from "@/components/blog/SearchBar.astro";
+import BlogFilters from "@/components/blog/BlogFilters.astro";
 import Pagination from "@/components/blog/Pagination.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import InfoGrid from "@/components/page/InfoGrid.astro";
@@ -58,27 +58,14 @@ const features = [
     <InfoGrid features={features} />
 
     <section class="mx-auto max-w-7xl px-4 py-12 md:py-16">
-        <div class="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <a
-                href="/blog/tags/"
-                class="text-sm font-medium text-muted-foreground hover:text-primary transition-colors-smooth"
-            >
-                Parcourir les {tags.length} tags →
-            </a>
-
-            <div class="w-full max-w-xl">
-                <SearchBar />
-            </div>
-        </div>
-
-        <div class="mt-12">
+        <BlogFilters tags={tags}>
             <PostGrid posts={page.data} />
-        </div>
 
-        <Pagination
-            currentPage={page.currentPage}
-            totalPages={page.lastPage}
-            baseUrl="/blog"
-        />
+            <Pagination
+                currentPage={page.currentPage}
+                totalPages={page.lastPage}
+                baseUrl="/blog"
+            />
+        </BlogFilters>
     </section>
 </Layout>
