@@ -14,7 +14,7 @@ const { features } = Astro.props;
 ---
 
 <section class="border-y border-border">
-    <div class="mx-auto grid max-w-7xl md:grid-cols-3">
+    <dl class="mx-auto grid max-w-7xl md:grid-cols-3">
         {
             features.map((feature, index) => {
                 const Icon = feature.icon;
@@ -22,21 +22,21 @@ const { features } = Astro.props;
                 return (
                     <div
                         class:list={[
-                            "p-6 md:p-8",
+                            "flex flex-col p-6 md:p-8",
                             index < features.length - 1 &&
                                 "border-b border-border md:border-b-0 md:border-r",
                         ]}
                     >
-                        <Icon class="size-5" />
+                        <Icon aria-hidden="true" class="size-5" />
 
-                        <p class="mt-4 text-sm text-muted-foreground">
+                        <dt class="mt-4 text-sm text-muted-foreground">
                             {feature.label}
-                        </p>
+                        </dt>
 
-                        <h2 class="mt-1 font-semibold">{feature.title}</h2>
+                        <dd class="mt-1 font-semibold">{feature.title}</dd>
                     </div>
                 );
             })
         }
-    </div>
+    </dl>
 </section>

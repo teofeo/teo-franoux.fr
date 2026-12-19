@@ -27,7 +27,7 @@ const relatedPosts = (await getPublishedPosts())
 
 {relatedPosts.length > 0 && (
     <div class="mt-16 border-t border-border pt-8">
-        <h3 class="text-2xl font-bold mb-6">Articles similaires</h3>
+        <h2 class="text-2xl font-bold mb-6">Articles similaires</h2>
 
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {relatedPosts.map(({ post }) => (
@@ -36,7 +36,7 @@ const relatedPosts = (await getPublishedPosts())
                     class="group block rounded-lg border border-border p-4 transition-[border-color,box-shadow] hover:border-primary hover:shadow-lg"
                 >
                     <div class="flex flex-col gap-2">
-                        <time class="text-sm text-muted-foreground">
+                        <time datetime={post.data.pubDate.toISOString()} class="text-sm text-muted-foreground">
                             {post.data.pubDate.toLocaleDateString("fr-FR", {
                                 day: "numeric",
                                 month: "short",
@@ -44,9 +44,9 @@ const relatedPosts = (await getPublishedPosts())
                             })}
                         </time>
 
-                        <h4 class="font-semibold group-hover:text-primary transition-colors">
+                        <h3 class="font-semibold group-hover:text-primary transition-colors">
                             {post.data.title}
-                        </h4>
+                        </h3>
 
                         <p class="text-sm text-muted-foreground line-clamp-2">
                             {post.data.description}

@@ -4,23 +4,38 @@ on:
   push:
     branches: ["main"]
 
+  # Sur les PR, seule la vérification tourne (pas de build ni de déploiement).
+  pull_request:
+
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
 
 env:
   BUILD_PATH: "."
 
 jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      # Vérifie les types et le frontmatter des articles (schéma des collections).
+      - name: Astro check
+        run: bun astro check
+        env:
+          PUBLIC_SITE_URL: https://teo-franoux.fr
+
   build:
     name: Build
+    needs: check
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,6 +52,12 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: "pages"
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

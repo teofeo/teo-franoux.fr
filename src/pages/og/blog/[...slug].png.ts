@@ -14,9 +14,9 @@ export const getStaticPaths = (async () => {
 // Taille du titre adaptée à sa longueur pour tenir sur 3 lignes max
 const titleSize = (title: string) => (title.length <= 45 ? 72 : title.length <= 75 ? 60 : 52);
 
-export const GET: APIRoute = async ({ props }) => {
+export const GET: APIRoute = async ({ props, site }) => {
     const { post } = props as { post: CollectionEntry<"blog"> };
-    const domain = new URL(siteConfig.url).host;
+    const domain = site!.host;
 
     const image = h(
         {

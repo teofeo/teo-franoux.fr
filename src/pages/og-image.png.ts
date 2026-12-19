@@ -9,8 +9,8 @@ const terminalLine = (prompt: string, text: string, color: string) =>
         h({ color }, text),
     ]);
 
-export const GET: APIRoute = async () => {
-    const domain = new URL(siteConfig.url).host;
+export const GET: APIRoute = async ({ site }) => {
+    const domain = site!.host;
 
     const image = h(
         {

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 @plugin "@tailwindcss/typography";
@@ -26,45 +25,12 @@
     }
 }
 
-@keyframes slide-in-left {
-    from {
-        opacity: 0;
-        transform: translateX(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@keyframes float {
-    0%, 100% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(-10px);
-    }
-}
-
-@keyframes shimmer {
-    0% {
-        background-position: -200% center;
-    }
-    100% {
-        background-position: 200% center;
-    }
-}
-
 .animate-fade-up {
     animation: fade-up 0.7s ease-out both;
 }
 
 .animate-fade-in {
     animation: fade-in 0.6s ease-out both;
-}
-
-.animate-slide-in-left {
-    animation: slide-in-left 0.6s ease-out both;
 }
 
 .animation-delay-0 {
@@ -85,14 +51,6 @@
 
 .animation-delay-400 {
     animation-delay: 400ms;
-}
-
-.animation-delay-500 {
-    animation-delay: 500ms;
-}
-
-.animation-delay-600 {
-    animation-delay: 600ms;
 }
 
 /* Sections masquées jusqu'à leur apparition au scroll (classe ajoutée en JS
@@ -119,19 +77,6 @@
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
     --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -192,26 +137,7 @@
     --input: #D2DAD4;
     --ring: #287878;
 
-    /* Charts */
-    --chart-1: #8FC7BD;
-    --chart-2: #287878;
-    --chart-3: #246666;
-    --chart-4: #205450;
-    --chart-5: #183F3C;
-
     --radius: 0.625rem;
-
-    --sidebar: #E9EEE9;
-    --sidebar-foreground: #17201D;
-
-    --sidebar-primary: #287878;
-    --sidebar-primary-foreground: #FFFFFF;
-
-    --sidebar-accent: #D9EAE5;
-    --sidebar-accent-foreground: #205450;
-
-    --sidebar-border: #D2DAD4;
-    --sidebar-ring: #287878;
 }
 
 .dark {
@@ -244,25 +170,6 @@
     --border: rgba(210, 235, 228, 0.14);
     --input: rgba(210, 235, 228, 0.18);
     --ring: #79BDB3;
-
-    /* Charts */
-    --chart-1: #A7D8D0;
-    --chart-2: #79BDB3;
-    --chart-3: #4D9189;
-    --chart-4: #34736D;
-    --chart-5: #285A55;
-
-    --sidebar: #151B19;
-    --sidebar-foreground: #F1F5F1;
-
-    --sidebar-primary: #79BDB3;
-    --sidebar-primary-foreground: #102322;
-
-    --sidebar-accent: #253835;
-    --sidebar-accent-foreground: #9AD0C7;
-
-    --sidebar-border: rgba(210, 235, 228, 0.14);
-    --sidebar-ring: #79BDB3;
 }
 
 @layer base {
@@ -279,16 +186,9 @@
 
 /* Utilitaires personnalisés */
 @layer utilities {
-  /* Effet glassmorphism */
-  .glass {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-
-  /* Ombres personnalisées */
+  /* Ombres personnalisées (le halo suit la couleur principale du thème) */
   .shadow-glow {
-    box-shadow: 0 0 20px rgba(193, 229, 138, 0.15);
+    box-shadow: 0 0 20px color-mix(in oklab, var(--primary) 20%, transparent);
   }
 
   .shadow-soft {
@@ -306,21 +206,6 @@
 
   .hover-lift:hover {
     transform: translateY(-4px);
-  }
-
-  /* Gradient animé */
-  .gradient-shimmer {
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(193, 229, 138, 0.1),
-      transparent
-    );
-    background-size: 200% 100%;
-  }
-
-  .gradient-shimmer:hover {
-    animation: shimmer 2s infinite;
   }
 
   /* Transitions fluides */
