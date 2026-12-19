@@ -1,5 +1,5 @@
 ---
-import { Github, Linkedin, Mail } from "lucide-astro";
+import { Github, Linkedin, Mail, Rss } from "lucide-astro";
 ---
 
 <footer class="border-t border-border relative overflow-hidden">
@@ -56,6 +56,16 @@ import { Github, Linkedin, Mail } from "lucide-astro";
                             aria-label="Envoyer un email"
                         >
                             <Mail class="size-5" />
+                        </a>
+                    </li>
+
+                    <li>
+                        <a
+                            href="/rss.xml"
+                            class="inline-flex items-center justify-center size-10 rounded-full text-muted-foreground transition-smooth hover:text-primary hover:bg-primary/10 hover:scale-110"
+                            aria-label="Flux RSS du blog"
+                        >
+                            <Rss class="size-5" />
                         </a>
                     </li>
                 </ul>

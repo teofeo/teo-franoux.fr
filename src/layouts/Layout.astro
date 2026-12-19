@@ -118,6 +118,12 @@ const imageUrl = new URL(image, Astro.site);
         ))}
 
         <link rel="sitemap" href="/sitemap-index.xml" />
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title={`Blog - ${siteConfig.name}`}
+            href="/rss.xml"
+        />
 
         <link
             rel="apple-touch-icon"

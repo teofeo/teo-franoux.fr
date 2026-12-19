@@ -1,41 +1,7 @@
 import type { APIRoute } from "astro";
-import { readFile } from "node:fs/promises";
-import satori from "satori";
-import { Resvg } from "@resvg/resvg-js";
 
 import { siteConfig } from "@/config/site";
-
-const WIDTH = 1200;
-const HEIGHT = 630;
-
-const colors = {
-    background: "#F4F6F1",
-    foreground: "#17201D",
-    primary: "#287878",
-    muted: "#596560",
-    accent: "#D9EAE5",
-    border: "#D2DAD4",
-    card: "#FBFCF9",
-};
-
-// satori lit uniquement les polices .ttf/.otf/.woff (pas .woff2)
-const loadFont = (weight: 400 | 700) =>
-    readFile(
-        `${process.cwd()}/node_modules/@fontsource/geist/files/geist-latin-${weight}-normal.woff`,
-    );
-
-type Node = {
-    type: string;
-    props: { style?: Record<string, unknown>; children?: unknown };
-};
-
-const h = (
-    style: Record<string, unknown>,
-    children?: Node | Node[] | string,
-): Node => ({
-    type: "div",
-    props: { style: { display: "flex", ...style }, children },
-});
+import { h, ogColors as colors, renderOgImage } from "@/lib/og";
 
 const terminalLine = (prompt: string, text: string, color: string) =>
     h({ gap: 12, fontSize: 22 }, [
@@ -120,20 +86,5 @@ export const GET: APIRoute = async () => {
         ],
     );
 
-    const svg = await satori(image as Parameters<typeof satori>[0], {
-        width: WIDTH,
-        height: HEIGHT,
-        fonts: [
-            { name: "Geist", data: await loadFont(400), weight: 400, style: "normal" },
-            { name: "Geist", data: await loadFont(700), weight: 700, style: "normal" },
-        ],
-    });
-
-    const png = new Resvg(svg, { fitTo: { mode: "width", value: WIDTH } })
-        .render()
-        .asPng();
-
-    return new Response(new Uint8Array(png), {
-        headers: { "Content-Type": "image/png" },
-    });
+    return renderOgImage(image);
 };
