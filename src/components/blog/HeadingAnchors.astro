@@ -1,0 +1,27 @@
+---
+// Rend chaque titre h2/h3 de l'article cliquable vers sa propre section
+// (#slug), pour partager un lien direct. Un « # » apparaît au survol (CSS
+// .heading-anchor dans global.css). Le nom lu par les lecteurs d'écran reste
+// le texte du titre ; sans JavaScript, les titres restent de simples titres.
+---
+
+<script>
+    function initHeadingAnchors() {
+        document
+            .querySelectorAll<HTMLHeadingElement>("#article-content :is(h2, h3)[id]:not([data-anchor])")
+            .forEach((heading) => {
+                heading.dataset.anchor = "";
+
+                // Un lien ne peut pas en contenir un autre.
+                if (heading.querySelector("a")) return;
+
+                const link = document.createElement("a");
+                link.href = `#${heading.id}`;
+                link.className = "heading-anchor";
+                link.append(...heading.childNodes);
+                heading.append(link);
+            });
+    }
+
+    document.addEventListener("astro:page-load", initHeadingAnchors);
+</script>
