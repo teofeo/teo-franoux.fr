@@ -75,6 +75,7 @@ const jsonLd = [
     title={`${post.data.title} - Téo Franoux`}
     description={post.data.description}
     type="article"
+    article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags: post.data.tags }}
     image={`/og/blog/${post.id}.png`}
     imageAlt={post.data.title}
     jsonLd={jsonLd}

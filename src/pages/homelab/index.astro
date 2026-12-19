@@ -1,14 +1,9 @@
 ---
-import {
-    Server,
-    Terminal,
-    Workflow,
-    Network,
-    Boxes,
-} from "lucide-astro";
+import { Server } from "lucide-astro";
 
 import Layout from "@/layouts/Layout.astro";
 import PageHero from "@/components/page/PageHero.astro";
+import { experiments, goals, hardware, workflowSteps } from "@/data/homelab";
 ---
 
 <Layout
@@ -33,53 +28,32 @@ import PageHero from "@/components/page/PageHero.astro";
                 </h2>
 
                 <p class="mt-4 leading-7 text-muted-foreground">
-                    Le cœur de mon homelab est un Minisforum MS-A2. Une
+                    Le cœur de mon homelab est un {hardware.name}. Une
                     machine suffisamment puissante pour faire tourner
                     plusieurs environnements tout en restant compacte et
                     silencieuse.
                 </p>
 
                 <div class="mt-8 grid grid-cols-2 gap-4">
-                    <div class="rounded-xl border border-border p-5">
-                        <p class="font-mono text-2xl font-semibold">16</p>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            cœurs CPU
-                        </p>
-                    </div>
-
-                    <div class="rounded-xl border border-border p-5">
-                        <p class="font-mono text-2xl font-semibold">32</p>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            threads
-                        </p>
-                    </div>
-
-                    <div class="rounded-xl border border-border p-5">
-                        <p class="font-mono text-2xl font-semibold">
-                            96 Go
-                        </p>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            de RAM
-                        </p>
-                    </div>
-
-                    <div class="rounded-xl border border-border p-5">
-                        <p class="font-mono text-2xl font-semibold">2 To</p>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            de stockage
-                        </p>
-                    </div>
+                    {hardware.specs.map((spec) => (
+                        <div class="rounded-xl border border-border p-5">
+                            <p class="font-mono text-2xl font-semibold">{spec.value}</p>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                {spec.label}
+                            </p>
+                        </div>
+                    ))}
                 </div>
             </div>
 
             <div class="flex min-h-80 items-center justify-center rounded-2xl border border-border bg-muted/20 p-8">
                 <div class="text-center">
-                    <Server class="mx-auto size-12 text-primary" />
+                    <Server aria-hidden="true" class="mx-auto size-12 text-primary" />
 
-                    <p class="mt-5 font-mono text-sm">Minisforum MS-A2</p>
+                    <p class="mt-5 font-mono text-sm">{hardware.name}</p>
 
                     <p class="mt-2 text-sm text-muted-foreground">
-                        Ryzen 9 9955HX
+                        {hardware.cpu}
                     </p>
                 </div>
             </div>
@@ -106,40 +80,17 @@ import PageHero from "@/components/page/PageHero.astro";
             </div>
 
             <div class="mt-12 grid gap-4 md:grid-cols-3">
-                <article class="rounded-xl border border-border bg-background p-6">
-                    <Terminal class="size-5" />
+                {goals.map((goal) => (
+                    <article class="rounded-xl border border-border bg-background p-6">
+                        <goal.icon aria-hidden="true" class="size-5" />
 
-                    <h3 class="mt-5 font-semibold">
-                        Comprendre les systèmes
-                    </h3>
+                        <h3 class="mt-5 font-semibold">{goal.title}</h3>
 
-                    <p class="mt-2 text-sm leading-6 text-muted-foreground">
-                        Linux, processus, services, permissions, SSH et
-                        fonctionnement des machines.
-                    </p>
-                </article>
-
-                <article class="rounded-xl border border-border bg-background p-6">
-                    <Network class="size-5" />
-
-                    <h3 class="mt-5 font-semibold">Comprendre le réseau</h3>
-
-                    <p class="mt-2 text-sm leading-6 text-muted-foreground">
-                        Communication entre machines, adressage, DNS et
-                        exposition des services.
-                    </p>
-                </article>
-
-                <article class="rounded-xl border border-border bg-background p-6">
-                    <Workflow class="size-5" />
-
-                    <h3 class="mt-5 font-semibold">Automatiser</h3>
-
-                    <p class="mt-2 text-sm leading-6 text-muted-foreground">
-                        Remplacer progressivement les opérations manuelles
-                        par du code versionné et reproductible.
-                    </p>
-                </article>
+                        <p class="mt-2 text-sm leading-6 text-muted-foreground">
+                            {goal.description}
+                        </p>
+                    </article>
+                ))}
             </div>
         </div>
     </section>
@@ -161,79 +112,30 @@ import PageHero from "@/components/page/PageHero.astro";
         </div>
 
         <div class="space-y-4">
-            <article class="group flex flex-col gap-6 rounded-xl border border-border p-6 md:flex-row md:items-center md:justify-between">
-                <div class="flex gap-5">
-                    <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <Server class="size-5" />
+            {experiments.map((experiment) => (
+                <article class="group flex flex-col gap-6 rounded-xl border border-border p-6 md:flex-row md:items-center md:justify-between">
+                    <div class="flex gap-5">
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                            <experiment.icon aria-hidden="true" class="size-5" />
+                        </div>
+
+                        <div>
+                            <h3 class="font-semibold">{experiment.title}</h3>
+
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                {experiment.description}
+                            </p>
+                        </div>
                     </div>
 
-                    <div>
-                        <h3 class="font-semibold">
-                            Déployer une nouvelle machine
-                        </h3>
-
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            Créer et configurer des machines virtuelles sans
-                            refaire manuellement chaque étape.
-                        </p>
+                    <div class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                        {experiment.tools.join(" · ")}
                     </div>
-                </div>
-
-                <div class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                    Proxmox · Terraform · Ansible
-                </div>
-            </article>
-
-            <article class="group flex flex-col gap-6 rounded-xl border border-border p-6 md:flex-row md:items-center md:justify-between">
-                <div class="flex gap-5">
-                    <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <Network class="size-5" />
-                    </div>
-
-                    <div>
-                        <h3 class="font-semibold">
-                            Donner des noms aux machines
-                        </h3>
-
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            Mettre en place un réseau interne où les
-                            machines et services sont accessibles par leur
-                            nom plutôt que par leur adresse IP.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                    DNS · Réseau
-                </div>
-            </article>
-
-            <article class="group flex flex-col gap-6 rounded-xl border border-border p-6 md:flex-row md:items-center md:justify-between">
-                <div class="flex gap-5">
-                    <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <Boxes class="size-5" />
-                    </div>
-
-                    <div>
-                        <h3 class="font-semibold">
-                            Expérimenter avec les conteneurs
-                        </h3>
-
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            Comprendre comment déployer et faire évoluer des
-                            applications conteneurisées.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                    Docker · K3s
-                </div>
-            </article>
+                </article>
+            ))}
         </div>
     </section>
 
-    <!-- Workflow -->
     <section class="border-y border-border bg-muted/20">
         <div class="mx-auto max-w-7xl px-4 py-20 md:py-28">
             <div class="grid gap-12 md:grid-cols-2 md:items-center">
@@ -253,45 +155,17 @@ import PageHero from "@/components/page/PageHero.astro";
                     </p>
                 </div>
 
-                <div class="space-y-3">
-                    <div class="flex items-center gap-4 rounded-xl border border-border bg-background p-5">
-                        <span class="font-mono text-sm text-primary">
-                            01
-                        </span>
+                <ol class="space-y-3">
+                    {workflowSteps.map((step, index) => (
+                        <li class="flex items-center gap-4 rounded-xl border border-border bg-background p-5">
+                            <span aria-hidden="true" class="font-mono text-sm text-primary">
+                                {String(index + 1).padStart(2, "0")}
+                            </span>
 
-                        <span class="font-medium">Tester une idée</span>
-                    </div>
-
-                    <div class="flex items-center gap-4 rounded-xl border border-border bg-background p-5">
-                        <span class="font-mono text-sm text-primary">
-                            02
-                        </span>
-
-                        <span class="font-medium">
-                            Comprendre ce qui se passe
-                        </span>
-                    </div>
-
-                    <div class="flex items-center gap-4 rounded-xl border border-border bg-background p-5">
-                        <span class="font-mono text-sm text-primary">
-                            03
-                        </span>
-
-                        <span class="font-medium">
-                            Automatiser ce qui fonctionne
-                        </span>
-                    </div>
-
-                    <div class="flex items-center gap-4 rounded-xl border border-border bg-background p-5">
-                        <span class="font-mono text-sm text-primary">
-                            04
-                        </span>
-
-                        <span class="font-medium">
-                            Repartir de zéro si nécessaire
-                        </span>
-                    </div>
-                </div>
+                            <span class="font-medium">{step}</span>
+                        </li>
+                    ))}
+                </ol>
             </div>
         </div>
     </section>

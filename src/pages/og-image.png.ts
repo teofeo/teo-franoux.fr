@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 
 import { siteConfig } from "@/config/site";
+import { stack } from "@/data/stack";
 import { h, ogColors as colors, renderOgImage } from "@/lib/og";
 
 const terminalLine = (prompt: string, text: string, color: string) =>
@@ -77,7 +78,7 @@ export const GET: APIRoute = async ({ site }) => {
                         terminalLine("$", "ls ~/stack", colors.foreground),
                         h(
                             { fontSize: 22, color: colors.muted, lineHeight: 1.5 },
-                            "linux  kvm  docker  k3s  terraform  ansible",
+                            stack.map((tech) => tech.name.toLowerCase()).join("  "),
                         ),
                         terminalLine("$", "_", colors.primary),
                     ]),
