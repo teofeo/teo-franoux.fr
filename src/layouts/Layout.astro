@@ -39,6 +39,13 @@ const imageUrl = new URL(image, Astro.site);
     <head>
         <meta charset="UTF-8" />
 
+        <meta
+            name="theme-color"
+            content="#F4F6F1"
+            data-light="#F4F6F1"
+            data-dark="#101614"
+        />
+
         <script is:inline>
             (() => {
                 const applyTheme = (doc = document) => {
@@ -50,6 +57,15 @@ const imageUrl = new URL(image, Astro.site);
                                 .matches);
 
                     doc.documentElement.classList.toggle("dark", isDark);
+
+                    const themeColor = doc.querySelector(
+                        'meta[name="theme-color"]',
+                    );
+                    if (themeColor) {
+                        themeColor.content = isDark
+                            ? themeColor.dataset.dark
+                            : themeColor.dataset.light;
+                    }
                 };
 
                 applyTheme();
@@ -108,19 +124,8 @@ const imageUrl = new URL(image, Astro.site);
             sizes="180x180"
             href="/apple-touch-icon.png"
         />
-        <link
-            rel="icon"
-            type="image/png"
-            sizes="32x32"
-            href="/favicon-32x32.png"
-        />
-        <link
-            rel="icon"
-            type="image/png"
-            sizes="16x16"
-            href="/favicon-16x16.png"
-        />
-        <link rel="icon" href="/favicon.png" type="image/png" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="manifest" href="/site.webmanifest" />
     </head>
 
@@ -149,32 +154,39 @@ const imageUrl = new URL(image, Astro.site);
             });
             document.addEventListener("astro:page-load", updateHeaderShadow);
 
-            const observerOptions = {
-                threshold: 0.1,
-                rootMargin: "0px 0px -50px 0px",
+            // Les sections déjà visibles au chargement ne sont pas animées
+            // (sinon elles disparaissent puis réapparaissent). Celles hors
+            // écran sont masquées tout de suite, puis apparaissent au scroll.
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+
+                        entry.target.classList.remove("reveal-pending");
+                        entry.target.classList.add("animate-fade-up");
+                        observer.unobserve(entry.target);
+                    });
+                },
+                { threshold: 0.1, rootMargin: "0px 0px -50px 0px" },
+            );
+
+            const initReveal = () => {
+                document
+                    .querySelectorAll<HTMLElement>("section:not([data-reveal])")
+                    .forEach((section) => {
+                        section.dataset.reveal = "";
+
+                        if (section.getBoundingClientRect().top < window.innerHeight) {
+                            return;
+                        }
+
+                        section.classList.add("reveal-pending");
+                        observer.observe(section);
+                    });
             };
 
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("animate-fade-up");
-                    }
-                });
-            }, observerOptions);
-
-            document.querySelectorAll("section").forEach((section) => {
-                if (!section.classList.contains("animate-fade-up")) {
-                    observer.observe(section);
-                }
-            });
-
-            document.addEventListener("astro:page-load", () => {
-                document.querySelectorAll("section").forEach((section) => {
-                    if (!section.classList.contains("animate-fade-up")) {
-                        observer.observe(section);
-                    }
-                });
-            });
+            initReveal();
+            document.addEventListener("astro:page-load", initReveal);
         </script>
     </body>
 </html>
