@@ -167,7 +167,10 @@ const authorUrl = new URL("/", Astro.site);
 
         <Header />
 
-        <main id="main" tabindex="-1" class:list={["flex-1 focus:outline-none", mainClass]}>
+        {/* Pas de tabindex ici : il rendrait <main> focusable au clic (ce qui
+            ferme les menus qui écoutent focusout). Le lien d'évitement suffit,
+            la tabulation suivante repart de #main. */}
+        <main id="main" class:list={["flex-1", mainClass]}>
             <slot />
         </main>
 
