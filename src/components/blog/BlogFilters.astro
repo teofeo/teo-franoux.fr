@@ -384,11 +384,16 @@ const { tags } = Astro.props;
         tagSelect.addEventListener(
             "focusout",
             (event) => {
-                // relatedTarget est null quand on clique une case à cocher sur
-                // Safari (pas de focus au clic) : on ne ferme que si le focus
-                // part vraiment ailleurs (navigation au clavier).
+                // On ne ferme que si le focus part vraiment ailleurs (navigation
+                // au clavier). Cas ignorés :
+                // - relatedTarget null : clic sur une case sous Safari, qui ne
+                //   donne pas le focus au clic ;
+                // - relatedTarget ancêtre du menu (ex. un <main> focusable) :
+                //   le clic a eu lieu sur du contenu non focusable du menu.
                 const next = event.relatedTarget as Node | null;
-                if (next && !tagSelect.contains(next)) setPanelOpen(false);
+                if (next && !tagSelect.contains(next) && !next.contains(tagSelect)) {
+                    setPanelOpen(false);
+                }
             },
             { signal },
         );
