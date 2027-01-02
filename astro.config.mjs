@@ -3,7 +3,6 @@ import { defineConfig, envField } from 'astro/config';
 import tailwind from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from "@astrojs/markdown-satteri";
-import { mdastReadingTimePlugin } from "./src/mdast/mdast-reading-time";
 import { readdirSync, readFileSync } from "node:fs";
 
 // Map each blog post URL path to its last modification date (updatedDate, or pubDate)
@@ -59,8 +58,6 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    processor: satteri({
-      mdastPlugins: [mdastReadingTimePlugin],
-    }),
+    processor: satteri(),
   },
 });

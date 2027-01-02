@@ -8,6 +8,10 @@ import Footer from "@/components/layout/Footer.astro";
 
 import { siteConfig } from "@/config/site";
 
+// Même fichier que celui référencé par @fontsource (Vite déduplique l'asset) :
+// le précharger évite le saut de police (FOUT) sur le titre du hero.
+import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+
 interface Props {
     title?: string;
     description?: string;
@@ -91,6 +95,8 @@ const authorUrl = new URL("/", Astro.site);
         </script>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+        <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+
         <ClientRouter />
 
         <meta name="description" content={description} />
@@ -155,6 +161,9 @@ const authorUrl = new URL("/", Astro.site);
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="manifest" href="/site.webmanifest" />
+
+        {/* Balises propres à une page (ex. rel="prev/next" de la pagination) */}
+        <slot name="head" />
     </head>
 
     <body class="flex min-h-svh flex-col pb-21 md:pb-0 bg-background text-foreground antialiased">

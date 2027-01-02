@@ -1,16 +1,13 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import { render } from "astro:content";
+import type { PublishedPost } from "@/utils/posts";
 
 import PostCardBase from "./PostCardBase.astro";
 
 interface Props {
-    post: CollectionEntry<"blog">;
+    post: PublishedPost;
 }
 
 const { post } = Astro.props;
-
-const { remarkPluginFrontmatter } = await render(post);
 ---
 
 <PostCardBase
@@ -18,6 +15,6 @@ const { remarkPluginFrontmatter } = await render(post);
     title={post.data.title}
     description={post.data.description}
     date={post.data.pubDate}
-    minutesRead={remarkPluginFrontmatter.minutesRead}
+    minutesRead={post.minutesRead}
     tags={post.data.tags}
 />

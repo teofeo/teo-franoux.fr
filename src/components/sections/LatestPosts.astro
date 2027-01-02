@@ -1,15 +1,11 @@
 ---
-import { render } from "astro:content";
 import { ArrowRight } from "lucide-astro";
 
 import { formatDate, getPublishedPosts } from "@/utils/posts";
 
-const posts = await Promise.all(
-    (await getPublishedPosts()).slice(0, 3).map(async (post) => ({
-        post,
-        minutesRead: (await render(post)).remarkPluginFrontmatter.minutesRead as number,
-    })),
-);
+const posts = (await getPublishedPosts())
+    .slice(0, 3)
+    .map((post) => ({ post, minutesRead: post.minutesRead }));
 
 const [featured, ...others] = posts;
 ---

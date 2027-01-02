@@ -1,6 +1,5 @@
 ---
 import type { GetStaticPaths } from "astro";
-import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import ReadingProgressBar from "@/components/blog/ReadingProgressBar.astro";
@@ -10,13 +9,13 @@ import TagList from "@/components/blog/TagList.astro";
 import CopyCodeButtons from "@/components/blog/CopyCodeButtons.astro";
 import HeadingAnchors from "@/components/blog/HeadingAnchors.astro";
 import MobileTableOfContents from "@/components/blog/MobileTableOfContents.astro";
-import { formatDate, getPublishedPosts } from "@/utils/posts";
+import { formatDate, getPublishedPosts, type PublishedPost } from "@/utils/posts";
 import { siteConfig } from "@/config/site";
 import GridBackground from "@/components/page/GridBackground.astro";
 import { ArrowLeft } from "lucide-astro";
 
 interface Props {
-    post: CollectionEntry<"blog">;
+    post: PublishedPost;
 }
 
 export const getStaticPaths = (async () => {
@@ -27,9 +26,9 @@ export const getStaticPaths = (async () => {
 
 const { post } = Astro.props;
 
-const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const { Content, headings } = await render(post);
 
-const minutesRead = remarkPluginFrontmatter.minutesRead;
+const { minutesRead } = post;
 
 const { pubDate, updatedDate } = post.data;
 const isUpdated = updatedDate && updatedDate.valueOf() > pubDate.valueOf();
