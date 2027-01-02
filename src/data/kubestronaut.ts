@@ -4,7 +4,13 @@
  */
 export type CertStatus = "obtenue" | "en-cours" | "a-venir";
 
-export const kubestronaut = {
+export interface Certification {
+    code: string;
+    name: string;
+    status: CertStatus;
+}
+
+export const kubestronaut: { deadline: string; certifications: Certification[] } = {
     deadline: "fin novembre 2027",
     certifications: [
         { code: "KCNA", name: "Kubernetes and Cloud Native Associate", status: "en-cours" },
@@ -12,7 +18,7 @@ export const kubestronaut = {
         { code: "CKAD", name: "Certified Kubernetes Application Developer", status: "a-venir" },
         { code: "KCSA", name: "Kubernetes and Cloud Native Security Associate", status: "a-venir" },
         { code: "CKS", name: "Certified Kubernetes Security Specialist", status: "a-venir" },
-    ] satisfies { code: string; name: string; status: CertStatus }[],
+    ],
 };
 
 export const statusLabels: Record<CertStatus, string> = {
