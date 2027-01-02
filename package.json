@@ -14,7 +14,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/geist": "^5.3.1",
@@ -23,10 +23,10 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.5.2",
+    "astro": "^7.5.5",
     "lucide-astro": "^0.556.0",
     "reading-time": "^1.5.0",
-    "satori": "^0.66.1",
+    "satori": "^0.67.2",
     "tailwindcss": "^4.3.5"
   },
   "allowScripts": {
