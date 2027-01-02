@@ -1,78 +1,151 @@
 ---
+import { ArrowRight, MapPin } from "lucide-astro";
+
+import GridBackground from "@/components/page/GridBackground.astro";
+
+import { hardware } from "@/data/homelab";
+import { kubectlStatus, kubestronaut } from "@/data/kubestronaut";
 import { stack } from "@/data/stack";
+import { timeline } from "@/data/timeline";
+import { getPublishedPosts } from "@/utils/posts";
+
+// Chiffres calculés depuis les données : ils restent justes sans y penser.
+const internships = timeline.filter((item) => item.title.startsWith("Stage")).length;
+const certifications = timeline.filter((item) => item.organization.startsWith("Certification")).length;
+const posts = (await getPublishedPosts()).length;
+
+const stats = [
+    { value: internships, label: internships > 1 ? "stages DevOps" : "stage DevOps" },
+    { value: certifications, label: certifications > 1 ? "certifications" : "certification AWS" },
+    { value: posts, label: posts > 1 ? "articles techniques" : "article technique" },
+];
 ---
 
-<section class="mx-auto max-w-screen-2xl px-4 py-20 md:py-28">
-    <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-        <div>
-            <p class="mb-4 text-sm font-medium text-muted-foreground animate-fade-up animation-delay-0">
-                Bonjour, je suis
-            </p>
+<section class="relative overflow-hidden">
+    <GridBackground />
 
-            <h1 class="text-5xl font-bold tracking-tight sm:text-6xl md:text-7xl animate-fade-up animation-delay-100">
-                Téo Franoux.
+    <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 md:py-28 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div>
+            <a
+                href="/contact/"
+                class="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary transition-smooth hover:bg-primary/15 animate-fade-up"
+            >
+                <span class="relative flex size-2">
+                    <span class="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60"></span>
+                    <span class="relative inline-flex size-2 rounded-full bg-primary"></span>
+                </span>
+                CDI dès septembre 2027
+            </a>
+
+            <h1 class="mt-6 text-5xl font-bold tracking-tight sm:text-6xl md:text-7xl animate-fade-up animation-delay-100">
+                Téo Franoux<span class="text-primary">.</span>
             </h1>
 
-            <p class="mt-6 text-xl font-medium animate-fade-up animation-delay-200">
-                DevOps & Infrastructure.
+            <p class="mt-5 max-w-xl text-xl leading-8 text-muted-foreground animate-fade-up animation-delay-200">
+                Étudiant <span class="font-medium text-foreground">DevOps & Infrastructure</span>.
+                Je construis, automatise et déploie des systèmes reproductibles et fiables.
             </p>
 
-            <p class="mt-4 max-w-xl text-lg leading-8 text-muted-foreground animate-fade-up animation-delay-300">
-                Je construis, automatise et déploie des systèmes reproductibles
-                et fiables.
+            <p class="mt-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground animate-fade-up animation-delay-200">
+                <MapPin aria-hidden="true" class="size-4" />
+                Nancy, France · Epitech
             </p>
 
-            <div class="mt-8 flex flex-wrap gap-4 animate-fade-up animation-delay-400">
-                <a
-                    href="/blog/"
-                    class="group relative overflow-hidden rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-soft transition-smooth hover:shadow-glow hover:scale-105"
-                >
-                    <span class="relative z-10">Voir les articles</span>
-                    <div class="absolute inset-0 z-0 bg-linear-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700"></div>
-                </a>
-
+            <div class="mt-8 flex flex-wrap gap-3 animate-fade-up animation-delay-300">
                 <a
                     href="/contact/"
-                    class="rounded-md border border-border px-5 py-2.5 text-sm font-medium transition-smooth hover:bg-accent hover:border-primary/50 hover:scale-105 shadow-soft"
+                    class="group inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-soft transition-smooth hover:shadow-glow"
                 >
-                    Me contacter
+                    Travaillons ensemble
+                    <ArrowRight aria-hidden="true" class="size-4 transition-transform group-hover:translate-x-0.5" />
+                </a>
+
+                <a
+                    href="/blog/"
+                    class="rounded-md border border-border bg-background/60 px-5 py-2.5 text-sm font-medium shadow-soft transition-smooth hover:border-primary/50 hover:bg-accent"
+                >
+                    Lire le blog
                 </a>
             </div>
+
+            <dl class="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-border pt-6 animate-fade-up animation-delay-400">
+                {stats.map((stat) => (
+                    <div>
+                        <dt class="sr-only">{stat.label}</dt>
+                        <dd class="text-3xl font-bold tracking-tight">{stat.value}</dd>
+                        <dd aria-hidden="true" class="mt-1 text-xs leading-4 text-muted-foreground">{stat.label}</dd>
+                    </div>
+                ))}
+            </dl>
         </div>
 
-        <div class="overflow-hidden rounded-xl border border-border bg-muted/30 font-mono text-sm shadow-soft hover-lift hover:shadow-glow hover:border-primary/30 transition-smooth">
-            <div class="flex items-center gap-2 border-b border-border px-4 py-3">
-                <span aria-hidden="true" class="text-muted-foreground">●</span>
-                <span aria-hidden="true" class="text-muted-foreground">●</span>
-                <span aria-hidden="true" class="text-muted-foreground">●</span>
-
-                <span class="ml-3 text-xs text-muted-foreground">
-                    teo@portfolio
-                </span>
+        {/* Terminal décoratif : le contenu est déjà ailleurs sur la page */}
+        <div
+            aria-hidden="true"
+            class="overflow-hidden rounded-xl border border-border bg-card font-mono text-sm shadow-soft animate-fade-up animation-delay-300"
+        >
+            <div class="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-3">
+                <span class="size-3 rounded-full bg-[#ff5f57]/80"></span>
+                <span class="size-3 rounded-full bg-[#febc2e]/80"></span>
+                <span class="size-3 rounded-full bg-[#28c840]/80"></span>
+                <span class="ml-3 text-xs text-muted-foreground">teo@homelab: ~</span>
             </div>
 
-            <div class="space-y-3 p-6">
+            <div class="space-y-4 p-6 leading-6">
+                <div>
+                    <p><span class="text-primary">❯</span> kubectl get certs -n kubestronaut</p>
+                    <table class="mt-1 w-full max-w-xs text-left">
+                        <thead class="text-muted-foreground">
+                            <tr>
+                                <th class="pr-6 font-normal">NAME</th>
+                                <th class="font-normal">STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {kubestronaut.certifications.map((cert) => (
+                                <tr>
+                                    <td class="pr-6">{cert.code.toLowerCase()}</td>
+                                    <td
+                                        class:list={[
+                                            cert.status === "a-venir" ? "text-muted-foreground" : "text-primary",
+                                            cert.status === "en-cours" && "animate-pulse",
+                                        ]}
+                                    >
+                                        {kubectlStatus[cert.status]}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div>
+                    <p><span class="text-primary">❯</span> cat stack.txt</p>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        {stack.map((tech) => (
+                            <span class="rounded border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground">
+                                {tech.name}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+
+                <div>
+                    <p><span class="text-primary">❯</span> neofetch --short</p>
+                    <p class="text-muted-foreground">
+                        <span class="text-foreground">host</span>&nbsp;&nbsp;&nbsp;{hardware.name}
+                    </p>
+                    <p class="text-muted-foreground">
+                        <span class="text-foreground">cpu</span>&nbsp;&nbsp;&nbsp;&nbsp;{hardware.cpu}
+                    </p>
+                    <p class="text-muted-foreground">
+                        <span class="text-foreground">os</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{hardware.hypervisor}
+                    </p>
+                </div>
+
                 <p>
-                    <span aria-hidden="true" class="text-muted-foreground">$</span>
-                    whoami
-                </p>
-
-                <p class="text-muted-foreground">teo-franoux</p>
-
-                <p>
-                    <span aria-hidden="true" class="text-muted-foreground">$</span>
-                    cat stack.txt
-                </p>
-
-                <ul class="space-y-1 text-muted-foreground">
-                    {stack.map((tech) => (
-                        <li><span aria-hidden="true">→ </span>{tech.name}</li>
-                    ))}
-                </ul>
-
-                <p aria-hidden="true">
-                    <span class="text-muted-foreground">$</span>
-                    <span class="animate-pulse">_</span>
+                    <span class="text-primary">❯</span>
+                    <span class="animate-pulse">▍</span>
                 </p>
             </div>
         </div>

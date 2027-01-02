@@ -9,6 +9,14 @@ export interface TimelineItem {
 
 export const timeline: TimelineItem[] = [
   {
+    period: "2027",
+    title: "Objectif Kubestronaut",
+    organization: "Cloud Native Computing Foundation (CNCF)",
+    description:
+      "Préparation des 5 certifications Kubernetes de la CNCF (KCNA, KCSA, CKA, CKAD et CKS) pour obtenir le titre de Kubestronaut d'ici fin novembre 2027.",
+    highlight: "En cours · KCNA en préparation",
+  },
+  {
     period: "2026",
     title: "AWS Cloud Practitioner",
     organization: "Certification AWS",

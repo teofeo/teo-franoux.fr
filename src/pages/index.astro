@@ -2,9 +2,11 @@
 import Layout from "@/layouts/Layout.astro";
 
 import Hero from "@/components/sections/Hero.astro";
-import About from "@/components/sections/About.astro";
-import HomelabPreview from "@/components/sections/HomelabPreview.astro";
+import Kubestronaut from "@/components/sections/Kubestronaut.astro";
 import LatestPosts from "@/components/sections/LatestPosts.astro";
+import HomelabPreview from "@/components/sections/HomelabPreview.astro";
+import Timeline from "@/components/sections/Timeline.astro";
+import ContactCta from "@/components/page/ContactCta.astro";
 
 import { siteConfig } from "@/config/site";
 
@@ -41,9 +43,13 @@ const jsonLd = [
 <Layout jsonLd={jsonLd}>
     <Hero />
 
-    <About />
+    <Kubestronaut />
+
+    <LatestPosts />
 
     <HomelabPreview />
 
-    <LatestPosts />
+    <Timeline />
+
+    <ContactCta />
 </Layout>

@@ -1,0 +1,45 @@
+---
+import { ChevronDown } from "lucide-astro";
+
+import { timeline } from "@/data/timeline";
+---
+
+<section id="about" class="mx-auto max-w-7xl px-4 py-20 md:py-24">
+    <div class="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div class="min-w-0 lg:sticky lg:top-28 lg:self-start">
+            <p class="font-mono text-sm font-medium text-primary">Parcours</p>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">De l'informatique au DevOps.</h2>
+            <p class="mt-4 text-muted-foreground">
+                Un parcours construit progressivement, du développement logiciel vers l'infrastructure,
+                l'automatisation et le Cloud Native.
+            </p>
+        </div>
+
+        {/* Chaque étape se déplie : la page reste courte, le détail est là pour qui le veut */}
+        <ol class="min-w-0 divide-y divide-border border-y border-border">
+            {timeline.map((item) => (
+                <li>
+                    <details class="group">
+                        <summary class="flex cursor-pointer list-none items-center gap-4 py-5 transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
+                            <span class="w-20 shrink-0 font-mono sm:w-28 text-xs text-muted-foreground">{item.period}</span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block font-semibold">{item.title}</span>
+                                <span class="block truncate text-sm text-muted-foreground">{item.organization}</span>
+                            </span>
+                            <ChevronDown
+                                aria-hidden="true"
+                                class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                            />
+                        </summary>
+
+                        <div class="pb-6 pr-8 pl-24 sm:pl-32">
+                            {item.location && <p class="text-xs text-muted-foreground">{item.location}</p>}
+                            <p class="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+                            {item.highlight && <p class="mt-3 font-mono text-xs text-primary">→ {item.highlight}</p>}
+                        </div>
+                    </details>
+                </li>
+            ))}
+        </ol>
+    </div>
+</section>

@@ -1,40 +1,88 @@
 ---
-import PostGrid from "@/components/blog/PostGrid.astro";
-import { getPublishedPosts } from "@/utils/posts";
+import { render } from "astro:content";
+import { ArrowRight } from "lucide-astro";
 
-const latestPosts = (await getPublishedPosts()).slice(0, 3);
+import { formatDate, getPublishedPosts } from "@/utils/posts";
+
+const posts = await Promise.all(
+    (await getPublishedPosts()).slice(0, 3).map(async (post) => ({
+        post,
+        minutesRead: (await render(post)).remarkPluginFrontmatter.minutesRead as number,
+    })),
+);
+
+const [featured, ...others] = posts;
 ---
 
-<section class="border-t border-border bg-muted/20 relative overflow-hidden">
-    <div class="mx-auto max-w-7xl px-4 py-16 md:py-24">
-        <div class="mb-10 flex items-end justify-between gap-4">
-            <div class="animate-fade-up">
-                <p class="font-mono text-sm font-medium text-primary">Blog</p>
-
-                <h2 class="mt-2 text-3xl font-bold tracking-tight">
-                    Derniers articles
-                </h2>
-
-                <p class="mt-3 text-muted-foreground">
-                    Mes dernières publications.
-                </p>
-            </div>
-
-            <a
-                href="/blog/"
-                class="hidden text-sm font-medium transition-smooth hover:text-primary hover:translate-x-1 sm:block animate-fade-up animation-delay-200"
-            >
-                Voir tous les articles →
-            </a>
+<section class="mx-auto max-w-7xl px-4 py-20 md:py-24">
+    <div class="mb-10 flex items-end justify-between gap-4">
+        <div>
+            <p class="font-mono text-sm font-medium text-primary">Blog</p>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Ce que j'apprends, par écrit.</h2>
         </div>
-
-        <PostGrid posts={latestPosts} />
 
         <a
             href="/blog/"
-            class="mt-8 block text-center text-sm font-medium transition-smooth hover:text-primary sm:hidden"
+            class="group hidden items-center gap-1.5 text-sm font-medium transition-smooth hover:text-primary sm:inline-flex"
         >
-            Voir tous les articles →
+            Tous les articles
+            <ArrowRight aria-hidden="true" class="size-4 transition-transform group-hover:translate-x-0.5" />
         </a>
     </div>
+
+    {featured && (
+        <div class="grid gap-6 lg:grid-cols-5">
+            <a
+                href={`/blog/${featured.post.id}/`}
+                class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-8 transition-smooth hover:border-primary/40 hover:shadow-glow lg:col-span-3 lg:row-span-2"
+            >
+                <div
+                    aria-hidden="true"
+                    class="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-primary/10 blur-3xl"
+                ></div>
+
+                <div class="relative">
+                    <p class="font-mono text-xs uppercase tracking-wider text-primary">Dernier article</p>
+                    <h3 class="mt-4 text-2xl font-bold tracking-tight md:text-3xl group-hover:text-primary transition-colors-smooth">
+                        {featured.post.data.title}
+                    </h3>
+                    <p class="mt-4 text-muted-foreground md:text-lg">{featured.post.data.description}</p>
+                </div>
+
+                <div class="relative mt-10 flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+                    <span>
+                        <time datetime={featured.post.data.pubDate.toISOString()}>{formatDate(featured.post.data.pubDate)}</time>
+                        <span aria-hidden="true"> · </span>
+                        {featured.minutesRead} min de lecture
+                    </span>
+                    <span class="flex flex-wrap gap-2">
+                        {featured.post.data.tags.map((tag) => (
+                            <span class="rounded-md bg-muted px-2 py-1 text-xs">{tag}</span>
+                        ))}
+                    </span>
+                </div>
+            </a>
+
+            {others.map(({ post, minutesRead }) => (
+                <a
+                    href={`/blog/${post.id}/`}
+                    class="group flex flex-col rounded-2xl border border-border p-6 transition-smooth hover:border-primary/40 hover:bg-muted/40 lg:col-span-2"
+                >
+                    <p class="text-xs text-muted-foreground">
+                        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                        <span aria-hidden="true"> · </span>
+                        {minutesRead} min
+                    </p>
+                    <h3 class="mt-2 font-semibold tracking-tight group-hover:text-primary transition-colors-smooth">
+                        {post.data.title}
+                    </h3>
+                    <p class="mt-2 line-clamp-2 text-sm text-muted-foreground">{post.data.description}</p>
+                </a>
+            ))}
+        </div>
+    )}
+
+    <a href="/blog/" class="mt-8 block text-center text-sm font-medium transition-smooth hover:text-primary sm:hidden">
+        Tous les articles →
+    </a>
 </section>

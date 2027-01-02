@@ -1,4 +1,6 @@
 ---
+import { ArrowRight } from "lucide-astro";
+
 import Layout from "@/layouts/Layout.astro";
 ---
 
@@ -8,8 +10,8 @@ import Layout from "@/layouts/Layout.astro";
     mainClass="flex items-center"
     noindex
 >
-    <section class="mx-auto w-full max-w-7xl px-4 py-20 md:py-28">
-        <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+    <section class="w-full">
+        <div class="mx-auto grid max-w-7xl items-center px-4 py-20 md:py-28 gap-12 lg:grid-cols-2 lg:gap-20">
             <div>
                 <p class="font-mono text-sm font-medium text-primary animate-fade-up animation-delay-0">
                     Erreur 404
@@ -27,42 +29,42 @@ import Layout from "@/layouts/Layout.astro";
                 <div class="mt-8 flex flex-wrap gap-4 animate-fade-up animation-delay-300">
                     <a
                         href="/"
-                        class="group relative overflow-hidden rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-soft transition-smooth hover:shadow-glow hover:scale-105"
+                        class="group inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-soft transition-smooth hover:shadow-glow"
                     >
-                        <span class="relative z-10">Retour à l'accueil</span>
-                        <div class="absolute inset-0 z-0 bg-linear-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700"></div>
+                        Retour à l'accueil
+                        <ArrowRight aria-hidden="true" class="size-4 transition-transform group-hover:translate-x-0.5" />
                     </a>
 
                     <a
                         href="/blog/"
-                        class="rounded-md border border-border px-5 py-2.5 text-sm font-medium transition-smooth hover:bg-accent hover:border-primary/50 hover:scale-105 shadow-soft"
+                        class="rounded-md border border-border bg-background/60 px-5 py-2.5 text-sm font-medium shadow-soft transition-smooth hover:border-primary/50 hover:bg-accent"
                     >
                         Voir les articles
                     </a>
                 </div>
             </div>
 
-            <div class="overflow-hidden rounded-xl border border-border bg-muted/30 font-mono text-sm shadow-soft hover-lift hover:shadow-glow hover:border-primary/30 transition-smooth animate-fade-up animation-delay-200">
-                <div class="flex items-center gap-2 border-b border-border px-4 py-3">
-                    <span aria-hidden="true" class="text-muted-foreground">●</span>
-                    <span aria-hidden="true" class="text-muted-foreground">●</span>
-                    <span aria-hidden="true" class="text-muted-foreground">●</span>
+            <div class="overflow-hidden rounded-xl border border-border bg-card font-mono text-sm shadow-soft animate-fade-up animation-delay-200">
+                <div class="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-3">
+                    <span aria-hidden="true" class="size-3 rounded-full bg-[#ff5f57]/80"></span>
+                    <span aria-hidden="true" class="size-3 rounded-full bg-[#febc2e]/80"></span>
+                    <span aria-hidden="true" class="size-3 rounded-full bg-[#28c840]/80"></span>
 
                     <span class="ml-3 text-xs text-muted-foreground">
-                        teo@portfolio
+                        teo@homelab: ~
                     </span>
                 </div>
 
                 <div class="space-y-3 p-6">
                     <p>
-                        <span aria-hidden="true" class="text-muted-foreground">$</span>
+                        <span aria-hidden="true" class="mr-1 text-primary">❯</span>
                         curl -I <span id="requested-path">/cette-page</span>
                     </p>
 
-                    <p class="text-muted-foreground">HTTP/2 404 Not Found</p>
+                    <p class="text-destructive">HTTP/2 404 Not Found</p>
 
                     <p>
-                        <span aria-hidden="true" class="text-muted-foreground">$</span>
+                        <span aria-hidden="true" class="mr-1 text-primary">❯</span>
                         ls <span id="requested-path-ls">/cette-page</span>
                     </p>
 
@@ -72,13 +74,13 @@ import Layout from "@/layouts/Layout.astro";
                     </p>
 
                     <p>
-                        <span aria-hidden="true" class="text-muted-foreground">$</span>
+                        <span aria-hidden="true" class="mr-1 text-primary">❯</span>
                         cd ~
                     </p>
 
                     <p aria-hidden="true">
-                        <span class="text-muted-foreground">$</span>
-                        <span class="animate-pulse">_</span>
+                        <span class="text-primary">❯</span>
+                        <span class="animate-pulse">▍</span>
                     </p>
                 </div>
             </div>

@@ -27,16 +27,17 @@ const relatedPosts = (await getPublishedPosts())
 
 {relatedPosts.length > 0 && (
     <div class="mt-16 border-t border-border pt-8">
-        <h2 class="text-2xl font-bold mb-6">Articles similaires</h2>
+        <p class="font-mono text-sm font-medium text-primary">À lire ensuite</p>
+        <h2 class="mt-2 mb-6 text-2xl font-bold tracking-tight">Articles similaires</h2>
 
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {relatedPosts.map(({ post }) => (
                 <a
                     href={`/blog/${post.id}/`}
-                    class="group block rounded-lg border border-border p-4 transition-[border-color,box-shadow] hover:border-primary hover:shadow-lg"
+                    class="group block rounded-2xl border border-border bg-card p-5 transition-smooth hover:border-primary/40 hover:shadow-glow"
                 >
                     <div class="flex flex-col gap-2">
-                        <time datetime={post.data.pubDate.toISOString()} class="text-sm text-muted-foreground">
+                        <time datetime={post.data.pubDate.toISOString()} class="text-xs text-muted-foreground">
                             {post.data.pubDate.toLocaleDateString("fr-FR", {
                                 day: "numeric",
                                 month: "short",
@@ -44,7 +45,7 @@ const relatedPosts = (await getPublishedPosts())
                             })}
                         </time>
 
-                        <h3 class="font-semibold group-hover:text-primary transition-colors">
+                        <h3 class="font-semibold tracking-tight group-hover:text-primary transition-colors-smooth">
                             {post.data.title}
                         </h3>
 
@@ -54,7 +55,7 @@ const relatedPosts = (await getPublishedPosts())
 
                         <div class="flex flex-wrap gap-2 mt-2">
                             {post.data.tags.slice(0, 3).map((tag: string) => (
-                                <span class="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">
+                                <span class="rounded-md border border-border px-2 py-0.5 font-mono text-xs text-muted-foreground">
                                     {tag}
                                 </span>
                             ))}

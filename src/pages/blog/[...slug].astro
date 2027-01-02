@@ -12,6 +12,8 @@ import HeadingAnchors from "@/components/blog/HeadingAnchors.astro";
 import MobileTableOfContents from "@/components/blog/MobileTableOfContents.astro";
 import { formatDate, getPublishedPosts } from "@/utils/posts";
 import { siteConfig } from "@/config/site";
+import GridBackground from "@/components/page/GridBackground.astro";
+import { ArrowLeft } from "lucide-astro";
 
 interface Props {
     post: CollectionEntry<"blog">;
@@ -86,9 +88,20 @@ const jsonLd = [
     <CopyCodeButtons />
     <HeadingAnchors />
 
-    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-16 lg:grid-cols-[1fr_240px]">
-        <article class="mx-auto w-full max-w-3xl">
-            <header class="mb-12">
+    <div class="relative">
+    {/* Grille limitée au haut de page : sur un long article, elle ne descend pas dans le texte */}
+    <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[32rem] overflow-hidden"><GridBackground /></div>
+    <div class="relative mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-16 lg:grid-cols-[1fr_240px]">
+        <article class="mx-auto w-full min-w-0 max-w-3xl">
+            <header class="mb-12 border-b border-border pb-10">
+                <a
+                    href="/blog/"
+                    class="group mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-smooth hover:text-primary"
+                >
+                    <ArrowLeft aria-hidden="true" class="size-4 transition-transform group-hover:-translate-x-0.5" />
+                    Tous les articles
+                </a>
+
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                     <time datetime={pubDate.toISOString()}>
                         {formatDate(pubDate)}
@@ -145,5 +158,6 @@ const jsonLd = [
                 <TableOfContents headings={headings} />
             </div>
         </aside>
+    </div>
     </div>
 </Layout>
