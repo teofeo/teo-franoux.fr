@@ -1,9 +1,30 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { SHOW_DRAFTS } from "astro:env/server";
+import getReadingTime from "reading-time";
 
 import { tagLabels } from "@/data/tags";
 import { slugifyTag } from "@/utils/slugify";
 
 type Post = CollectionEntry<"blog">;
+
+/** Article publié, avec son temps de lecture calculé une seule fois. */
+export type PublishedPost = Post & { minutesRead: number };
+
+/**
+ * Temps de lecture estimé depuis le Markdown brut, sans rendre l'article.
+ * On ne compte que la prose : les blocs de code se survolent plus qu'ils ne
+ * se lisent, et la syntaxe (URL des liens, balises, marqueurs) est retirée.
+ */
+export function readingMinutes(markdown: string): number {
+    const text = markdown
+        .replace(/^```[\s\S]*?^```/gm, " ") // blocs de code
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1") // images : texte alternatif
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // liens : texte seulement
+        .replace(/<[^>]+>/g, " ") // balises HTML
+        .replace(/[#>*_`|~-]+/g, " "); // marqueurs Markdown
+
+    return Math.max(1, Math.ceil(getReadingTime(text).minutes));
+}
 
 /** Orthographe retenue pour chaque clé de tag : celle de `tagLabels`, sinon la plus utilisée. */
 function getTagNames(posts: Post[]): Map<string, string> {
@@ -34,9 +55,8 @@ function getTagNames(posts: Post[]): Map<string, string> {
  * Articles publiés (brouillons inclus si SHOW_DRAFTS), du plus récent au plus ancien.
  * Les tags sont uniformisés : orthographe unique et sans doublon dans un même article.
  */
-export async function getPublishedPosts(): Promise<Post[]> {
-    const showDrafts = import.meta.env.SHOW_DRAFTS === "true";
-    const posts = await getCollection("blog", ({ data }) => showDrafts || !data.draft);
+export async function getPublishedPosts(): Promise<PublishedPost[]> {
+    const posts = await getCollection("blog", ({ data }) => SHOW_DRAFTS || !data.draft);
     const tagNames = getTagNames(posts);
 
     return posts
@@ -48,7 +68,11 @@ export async function getPublishedPosts(): Promise<Post[]> {
                 if (slug && !tags.has(slug)) tags.set(slug, tagNames.get(slug)!);
             }
 
-            return { ...post, data: { ...post.data, tags: [...tags.values()] } };
+            return {
+                ...post,
+                data: { ...post.data, tags: [...tags.values()] },
+                minutesRead: readingMinutes(post.body ?? ""),
+            };
         })
         .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }

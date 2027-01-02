@@ -1,6 +1,5 @@
 ---
 import type { Page, GetStaticPaths } from "astro";
-import type { CollectionEntry } from "astro:content";
 
 import Layout from "@/layouts/Layout.astro";
 import PostGrid from "@/components/blog/PostGrid.astro";
@@ -8,7 +7,7 @@ import BlogFilters from "@/components/blog/BlogFilters.astro";
 import Pagination from "@/components/blog/Pagination.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import InfoGrid from "@/components/page/InfoGrid.astro";
-import { formatDate, getPublishedPosts, getTags } from "@/utils/posts";
+import { formatDate, getPublishedPosts, getTags, type PublishedPost } from "@/utils/posts";
 
 import { Newspaper, CalendarDays, Tags } from "lucide-astro";
 
@@ -17,7 +16,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 interface Props {
-    page: Page<CollectionEntry<"blog">>;
+    page: Page<PublishedPost>;
 }
 
 const { page } = Astro.props;
@@ -25,6 +24,13 @@ const { page } = Astro.props;
 const posts = await getPublishedPosts();
 const latestPost = posts[0];
 const tags = getTags(posts);
+
+// À partir de la page 2 : titre et description distincts pour les moteurs de recherche.
+const pageSuffix = page.currentPage > 1 ? ` - Page ${page.currentPage}` : "";
+const title = `Blog${pageSuffix} - Téo Franoux`;
+const description = `Articles sur le DevOps, l'infrastructure, le cloud et mon homelab.${
+    page.currentPage > 1 ? ` Page ${page.currentPage} sur ${page.lastPage}.` : ""
+}`;
 
 const features = [
     {
@@ -45,10 +51,10 @@ const features = [
 ];
 ---
 
-<Layout
-    title="Blog - Téo Franoux"
-    description="Articles sur le DevOps, l'infrastructure, le cloud et mon homelab."
->
+<Layout title={title} description={description}>
+    {page.url.prev && <link slot="head" rel="prev" href={new URL(page.url.prev, Astro.site)} />}
+    {page.url.next && <link slot="head" rel="next" href={new URL(page.url.next, Astro.site)} />}
+
     <PageHero
         eyebrow="Mes articles"
         title="Blog"

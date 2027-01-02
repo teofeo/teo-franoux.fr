@@ -27,7 +27,6 @@
     "lucide-astro": "^0.556.0",
     "reading-time": "^1.5.0",
     "satori": "^0.66.1",
-    "satteri": "^0.11.7",
     "tailwindcss": "^4.3.5"
   },
   "allowScripts": {
