@@ -13,6 +13,7 @@ export const tagLabels: Record<string, string> = {
     devops: "DevOps",
     incus: "Incus",
     infrastructure: "Infrastructure",
+    kcli: "kcli",
     kubernetes: "Kubernetes",
     kvm: "KVM",
     libvirt: "libvirt",
