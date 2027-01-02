@@ -3,7 +3,9 @@ import { Server } from "lucide-astro";
 
 import Layout from "@/layouts/Layout.astro";
 import PageHero from "@/components/page/PageHero.astro";
-import { experiments, goals, hardware, workflowSteps } from "@/data/homelab";
+import ContactCta from "@/components/page/ContactCta.astro";
+import { domains, experiments, goals, hardware, workflowSteps } from "@/data/homelab";
+import { homelabStack } from "@/data/stack";
 ---
 
 <Layout
@@ -14,154 +16,164 @@ import { experiments, goals, hardware, workflowSteps } from "@/data/homelab";
         eyebrow="Homelab"
         title="Construire pour comprendre."
         description="Un serveur personnel sur lequel j'expérimente l'infrastructure, les systèmes et l'automatisation."
-    />
+    >
+        <ul class="flex flex-wrap gap-2" aria-label="Technologies utilisées">
+            {homelabStack.map((tech) => (
+                <li class="rounded-md border border-border bg-background/60 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+                    {tech.name}
+                </li>
+            ))}
+        </ul>
+    </PageHero>
 
-    <section class="mx-auto max-w-7xl px-4 py-20 md:py-28">
-        <div class="grid gap-12 md:grid-cols-2 md:items-end">
-            <div>
-                <p class="font-mono text-sm font-medium text-primary">
-                    Le matériel
-                </p>
+    {/* Le matériel */}
+    <section class="mx-auto max-w-7xl px-4 py-20 md:py-24">
+        <div class="mb-10 max-w-2xl">
+            <p class="font-mono text-sm font-medium text-primary">Le matériel</p>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Un serveur dédié à l'expérimentation.</h2>
+            <p class="mt-4 leading-7 text-muted-foreground">
+                Le cœur de mon homelab est un {hardware.name}. Une machine suffisamment puissante pour
+                faire tourner plusieurs environnements tout en restant compacte et silencieuse.
+            </p>
+        </div>
 
-                <h2 class="mt-2 text-3xl font-bold tracking-tight">
-                    Un serveur dédié à l'expérimentation.
-                </h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="relative col-span-2 flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 md:row-span-2">
+                <div
+                    aria-hidden="true"
+                    class="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full bg-primary/10 blur-3xl"
+                ></div>
 
-                <p class="mt-4 leading-7 text-muted-foreground">
-                    Le cœur de mon homelab est un {hardware.name}. Une
-                    machine suffisamment puissante pour faire tourner
-                    plusieurs environnements tout en restant compacte et
-                    silencieuse.
-                </p>
+                <div class="relative flex size-12 items-center justify-center rounded-xl border border-border bg-background">
+                    <Server aria-hidden="true" class="size-6 text-primary" />
+                </div>
 
-                <div class="mt-8 grid grid-cols-2 gap-4">
-                    {hardware.specs.map((spec) => (
-                        <div class="rounded-xl border border-border p-5">
-                            <p class="font-mono text-2xl font-semibold">{spec.value}</p>
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                {spec.label}
-                            </p>
+                <div class="relative mt-10">
+                    <p class="text-2xl font-bold tracking-tight">{hardware.name}</p>
+                    <dl class="mt-4 space-y-1 font-mono text-sm">
+                        <div class="flex gap-3">
+                            <dt class="w-24 text-muted-foreground">CPU</dt>
+                            <dd>{hardware.cpu}</dd>
                         </div>
-                    ))}
+                        <div class="flex gap-3">
+                            <dt class="w-24 text-muted-foreground">Hyperviseur</dt>
+                            <dd>{hardware.hypervisor}</dd>
+                        </div>
+                    </dl>
                 </div>
             </div>
 
-            <div class="flex min-h-80 items-center justify-center rounded-2xl border border-border bg-muted/20 p-8">
-                <div class="text-center">
-                    <Server aria-hidden="true" class="mx-auto size-12 text-primary" />
-
-                    <p class="mt-5 font-mono text-sm">{hardware.name}</p>
-
-                    <p class="mt-2 text-sm text-muted-foreground">
-                        {hardware.cpu}
-                    </p>
+            {hardware.specs.map((spec) => (
+                <div class="rounded-2xl border border-border bg-card p-6">
+                    <p class="text-3xl font-bold tracking-tight">{spec.value}</p>
+                    <p class="mt-1 text-sm text-muted-foreground">{spec.label}</p>
                 </div>
+            ))}
+
+            <div class="col-span-2 grid gap-4 sm:grid-cols-3 md:col-span-4">
+                {domains.map((domain) => (
+                    <div class="flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
+                        <domain.icon aria-hidden="true" class="size-5 shrink-0 text-primary" />
+                        <div>
+                            <p class="font-semibold">{domain.title}</p>
+                            <p class="mt-0.5 font-mono text-xs text-muted-foreground">{domain.items.join(" · ")}</p>
+                        </div>
+                    </div>
+                ))}
             </div>
         </div>
     </section>
 
+    {/* Pourquoi ? */}
     <section class="border-y border-border bg-muted/20">
-        <div class="mx-auto max-w-7xl px-4 py-20 md:py-28">
+        <div class="mx-auto max-w-7xl px-4 py-20 md:py-24">
             <div class="max-w-2xl">
-                <p class="font-mono text-sm font-medium text-primary">
-                    Pourquoi ?
-                </p>
-
-                <h2 class="mt-2 text-3xl font-bold tracking-tight">
+                <p class="font-mono text-sm font-medium text-primary">Pourquoi ?</p>
+                <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
                     Sortir du simple environnement de développement.
                 </h2>
-
                 <p class="mt-4 leading-7 text-muted-foreground">
-                    Un homelab me permet de travailler sur des problèmes que
-                    l'on rencontre rarement en développant uniquement sur sa
-                    machine : déployer une machine, configurer un service,
+                    Un homelab me permet de travailler sur des problèmes que l'on rencontre rarement en
+                    développant uniquement sur sa machine : déployer une machine, configurer un service,
                     gérer le réseau ou automatiser une configuration.
                 </p>
             </div>
 
             <div class="mt-12 grid gap-4 md:grid-cols-3">
-                {goals.map((goal) => (
-                    <article class="rounded-xl border border-border bg-background p-6">
-                        <goal.icon aria-hidden="true" class="size-5" />
-
+                {goals.map((goal, index) => (
+                    <article class="rounded-2xl border border-border bg-card p-6 transition-smooth hover:border-primary/40">
+                        <div class="flex items-center justify-between">
+                            <div class="flex size-10 items-center justify-center rounded-xl border border-border bg-background">
+                                <goal.icon aria-hidden="true" class="size-5 text-primary" />
+                            </div>
+                            <span aria-hidden="true" class="font-mono text-xs text-muted-foreground">
+                                {String(index + 1).padStart(2, "0")}
+                            </span>
+                        </div>
                         <h3 class="mt-5 font-semibold">{goal.title}</h3>
-
-                        <p class="mt-2 text-sm leading-6 text-muted-foreground">
-                            {goal.description}
-                        </p>
+                        <p class="mt-2 text-sm leading-6 text-muted-foreground">{goal.description}</p>
                     </article>
                 ))}
             </div>
         </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 py-20 md:py-28">
+    {/* Expérimentations */}
+    <section class="mx-auto max-w-7xl px-4 py-20 md:py-24">
         <div class="mb-12 max-w-2xl">
-            <p class="font-mono text-sm font-medium text-primary">
-                Expérimentations
-            </p>
-
-            <h2 class="mt-2 text-3xl font-bold tracking-tight">
+            <p class="font-mono text-sm font-medium text-primary">Expérimentations</p>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
                 Des problèmes concrets plutôt qu'une collection d'outils.
             </h2>
-
             <p class="mt-4 text-muted-foreground">
-                Chaque ajout au homelab part d'un besoin ou d'une question
-                que je veux résoudre.
+                Chaque ajout au homelab part d'un besoin ou d'une question que je veux résoudre.
             </p>
         </div>
 
-        <div class="space-y-4">
+        <div class="grid gap-4 md:grid-cols-3">
             {experiments.map((experiment) => (
-                <article class="group flex flex-col gap-6 rounded-xl border border-border p-6 md:flex-row md:items-center md:justify-between">
-                    <div class="flex gap-5">
-                        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-                            <experiment.icon aria-hidden="true" class="size-5" />
-                        </div>
-
-                        <div>
-                            <h3 class="font-semibold">{experiment.title}</h3>
-
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                {experiment.description}
-                            </p>
-                        </div>
+                <article class="flex flex-col rounded-2xl border border-border bg-card p-6 transition-smooth hover:border-primary/40 hover:shadow-glow">
+                    <div class="flex size-10 items-center justify-center rounded-xl bg-primary/10">
+                        <experiment.icon aria-hidden="true" class="size-5 text-primary" />
                     </div>
-
-                    <div class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                        {experiment.tools.join(" · ")}
-                    </div>
+                    <h3 class="mt-5 font-semibold">{experiment.title}</h3>
+                    <p class="mt-2 text-sm leading-6 text-muted-foreground">{experiment.description}</p>
+                    <ul class="mt-auto flex flex-wrap gap-2 pt-5" aria-label="Outils">
+                        {experiment.tools.map((tool) => (
+                            <li class="rounded-md border border-border px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                                {tool}
+                            </li>
+                        ))}
+                    </ul>
                 </article>
             ))}
         </div>
     </section>
 
+    {/* Méthode */}
     <section class="border-y border-border bg-muted/20">
-        <div class="mx-auto max-w-7xl px-4 py-20 md:py-28">
+        <div class="mx-auto max-w-7xl px-4 py-20 md:py-24">
             <div class="grid gap-12 md:grid-cols-2 md:items-center">
                 <div>
-                    <p class="font-mono text-sm font-medium text-primary">
-                        Méthode
-                    </p>
-
-                    <h2 class="mt-2 text-3xl font-bold tracking-tight">
+                    <p class="font-mono text-sm font-medium text-primary">Méthode</p>
+                    <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
                         Expérimenter. Automatiser. Recommencer.
                     </h2>
-
                     <p class="mt-4 leading-7 text-muted-foreground">
-                        Le homelab n'a pas vocation à être parfait. Il
-                        évolue au fur et à mesure de mes expérimentations et
-                        de ce que j'apprends.
+                        Le homelab n'a pas vocation à être parfait. Il évolue au fur et à mesure de mes
+                        expérimentations et de ce que j'apprends.
                     </p>
                 </div>
 
-                <ol class="space-y-3">
+                <ol class="relative space-y-3">
                     {workflowSteps.map((step, index) => (
-                        <li class="flex items-center gap-4 rounded-xl border border-border bg-background p-5">
-                            <span aria-hidden="true" class="font-mono text-sm text-primary">
+                        <li class="flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
+                            <span
+                                aria-hidden="true"
+                                class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-xs text-primary"
+                            >
                                 {String(index + 1).padStart(2, "0")}
                             </span>
-
                             <span class="font-medium">{step}</span>
                         </li>
                     ))}
@@ -169,4 +181,8 @@ import { experiments, goals, hardware, workflowSteps } from "@/data/homelab";
             </div>
         </div>
     </section>
+
+    <div class="pt-20 md:pt-24">
+        <ContactCta />
+    </div>
 </Layout>

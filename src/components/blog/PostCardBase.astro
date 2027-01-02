@@ -22,10 +22,10 @@ const displayedTags = template ? [""] : tags;
 ---
 
 <article
-    class="group relative overflow-hidden rounded-xl border border-border p-6 transition-smooth hover:bg-muted/50 hover-lift hover:shadow-soft hover:border-primary/30"
+    class="group relative h-full overflow-hidden rounded-2xl border border-border bg-card transition-smooth hover:border-primary/40 hover:shadow-glow"
 >
-    <a href={href} data-slot="link" class="block relative z-10">
-        <div class="flex items-center gap-3 text-sm text-muted-foreground">
+    <a href={href} data-slot="link" class="relative z-10 flex h-full flex-col p-6">
+        <div class="flex items-center gap-2 text-xs text-muted-foreground">
             <time data-slot="date" datetime={date?.toISOString()}>
                 {date && formatDate(date)}
             </time>
@@ -34,24 +34,25 @@ const displayedTags = template ? [""] : tags;
             <span><span data-slot="minutes">{minutesRead}</span> min de lecture</span>
         </div>
 
-        <h3 data-slot="title" class="mt-3 text-xl font-semibold tracking-tight group-hover:text-primary transition-colors-smooth">
+        <h3 data-slot="title" class="mt-3 text-lg font-semibold tracking-tight group-hover:text-primary transition-colors-smooth">
             {title}
         </h3>
 
-        <p data-slot="description" class="mt-2 text-muted-foreground group-hover:text-foreground transition-colors-smooth">
+        <p data-slot="description" class="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">
             {description}
         </p>
 
-        <div data-slot="tags" class="mt-4 flex flex-wrap gap-2">
+        <div data-slot="tags" class="mt-auto flex flex-wrap gap-2 pt-5">
             {displayedTags.map((tag) => (
-                <span data-slot="tag" class="rounded-md bg-muted px-2 py-1 text-xs group-hover:bg-primary/20 group-hover:text-primary transition-colors-smooth">
+                <span data-slot="tag" class="rounded-md border border-border px-2 py-0.5 font-mono text-xs text-muted-foreground">
                     {tag}
                 </span>
             ))}
         </div>
     </a>
 
-    <div class="absolute inset-0 z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-        <div class="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent"></div>
-    </div>
+    <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-16 -top-16 size-40 rounded-full bg-primary/10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100"
+    ></div>
 </article>
